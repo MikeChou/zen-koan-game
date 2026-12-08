@@ -1,0 +1,19 @@
+# 禪學公案遊戲（zen-koan-game）
+
+一本公案書＝一個小遊戲模組。第一個模組：《無門關》48 則。
+
+## 原文來源與授權
+公案原文取自 CBETA 電子佛典《無門關》（大正新脩大藏經 T48n2005），
+原檔見 `data/source/T48n2005.xml`（保留 CBETA 原檔標頭）。
+CBETA 授權：Available for non-commercial use when distributed with this header intact.
+本專案為免費、非商業用途。
+
+## 最高原則
+公案原文一律由程式從 CBETA 原文檔取出，不憑記憶撰寫。
+
+## 重建與核對
+```
+python3 -I tools/extract_wumenguan.py data/source/T48n2005.xml data/wumenguan.json
+python3 -I tools/build_masters.py data/wumenguan.json data/masters_wumenguan.json
+python3 -I tools/verify.py data/wumenguan.json data/masters_wumenguan.json
+```

@@ -1,0 +1,294 @@
+{
+ "rule": "本則開頭第一位出現的人物（D-012）",
+ "source": "CBETA T48n2005《無門關》（大正新脩大藏經）",
+ "items": [
+  {
+   "no": 1,
+   "title": "趙州狗子",
+   "name": "趙州",
+   "as_written": "趙州和尚"
+  },
+  {
+   "no": 2,
+   "title": "百丈野狐",
+   "name": "百丈",
+   "as_written": "百丈和尚"
+  },
+  {
+   "no": 3,
+   "title": "俱胝竪指",
+   "name": "俱胝",
+   "as_written": "俱胝和尚"
+  },
+  {
+   "no": 4,
+   "title": "胡子無鬚",
+   "name": "或庵",
+   "as_written": "或庵"
+  },
+  {
+   "no": 5,
+   "title": "香嚴上樹",
+   "name": "香嚴",
+   "as_written": "香嚴和尚"
+  },
+  {
+   "no": 6,
+   "title": "世尊拈花",
+   "name": "世尊",
+   "as_written": "世尊"
+  },
+  {
+   "no": 7,
+   "title": "趙州洗鉢",
+   "name": "趙州",
+   "as_written": "趙州"
+  },
+  {
+   "no": 8,
+   "title": "奚仲造車",
+   "name": "月庵",
+   "as_written": "月庵和尚"
+  },
+  {
+   "no": 9,
+   "title": "大通智勝",
+   "name": "興陽讓",
+   "as_written": "興陽讓和尚"
+  },
+  {
+   "no": 10,
+   "title": "清稅孤貧",
+   "name": "曹山",
+   "as_written": "曹山和尚"
+  },
+  {
+   "no": 11,
+   "title": "州勘庵主",
+   "name": "趙州",
+   "as_written": "趙州"
+  },
+  {
+   "no": 12,
+   "title": "巖喚主人",
+   "name": "瑞巖彥",
+   "as_written": "瑞巖彥和尚"
+  },
+  {
+   "no": 13,
+   "title": "德山托鉢",
+   "name": "德山",
+   "as_written": "德山"
+  },
+  {
+   "no": 14,
+   "title": "南泉斬猫",
+   "name": "南泉",
+   "as_written": "南泉和尚"
+  },
+  {
+   "no": 15,
+   "title": "洞山三頓",
+   "name": "雲門",
+   "as_written": "雲門"
+  },
+  {
+   "no": 16,
+   "title": "鐘聲七條",
+   "name": "雲門",
+   "as_written": "雲門"
+  },
+  {
+   "no": 17,
+   "title": "國師三喚",
+   "name": "國師",
+   "as_written": "國師"
+  },
+  {
+   "no": 18,
+   "title": "洞山三斤",
+   "name": "洞山",
+   "as_written": "洞山和尚"
+  },
+  {
+   "no": 19,
+   "title": "平常是道",
+   "name": "南泉",
+   "as_written": "南泉"
+  },
+  {
+   "no": 20,
+   "title": "大力量人",
+   "name": "松源",
+   "as_written": "松源和尚"
+  },
+  {
+   "no": 21,
+   "title": "雲門屎橛",
+   "name": "雲門",
+   "as_written": "雲門"
+  },
+  {
+   "no": 22,
+   "title": "迦葉剎竿",
+   "name": "迦葉",
+   "as_written": "迦葉"
+  },
+  {
+   "no": 23,
+   "title": "不思善惡",
+   "name": "六祖",
+   "as_written": "六祖"
+  },
+  {
+   "no": 24,
+   "title": "離却語言",
+   "name": "風穴",
+   "as_written": "風穴和尚"
+  },
+  {
+   "no": 25,
+   "title": "三座說法",
+   "name": "仰山",
+   "as_written": "仰山和尚"
+  },
+  {
+   "no": 26,
+   "title": "二僧卷簾",
+   "name": "清涼大法眼",
+   "as_written": "清涼大法眼"
+  },
+  {
+   "no": 27,
+   "title": "不是心佛",
+   "name": "南泉",
+   "as_written": "南泉和尚"
+  },
+  {
+   "no": 28,
+   "title": "久響龍潭",
+   "name": "龍潭",
+   "as_written": "龍潭"
+  },
+  {
+   "no": 29,
+   "title": "非風非幡",
+   "name": "六祖",
+   "as_written": "六祖"
+  },
+  {
+   "no": 30,
+   "title": "即心即佛",
+   "name": "馬祖",
+   "as_written": "馬祖"
+  },
+  {
+   "no": 31,
+   "title": "趙州勘婆",
+   "name": "趙州",
+   "as_written": "趙州"
+  },
+  {
+   "no": 32,
+   "title": "外道問佛",
+   "name": "世尊",
+   "as_written": "世尊"
+  },
+  {
+   "no": 33,
+   "title": "非心非佛",
+   "name": "馬祖",
+   "as_written": "馬祖"
+  },
+  {
+   "no": 34,
+   "title": "智不是道",
+   "name": "南泉",
+   "as_written": "南泉"
+  },
+  {
+   "no": 35,
+   "title": "倩女離魂",
+   "name": "五祖",
+   "as_written": "五祖"
+  },
+  {
+   "no": 36,
+   "title": "路逢達道",
+   "name": "五祖",
+   "as_written": "五祖"
+  },
+  {
+   "no": 37,
+   "title": "庭前柏樹",
+   "name": "趙州",
+   "as_written": "趙州"
+  },
+  {
+   "no": 38,
+   "title": "牛過窓櫺",
+   "name": "五祖",
+   "as_written": "五祖"
+  },
+  {
+   "no": 39,
+   "title": "雲門話墮",
+   "name": "雲門",
+   "as_written": "雲門"
+  },
+  {
+   "no": 40,
+   "title": "趯倒淨瓶",
+   "name": "溈山",
+   "as_written": "溈山和尚"
+  },
+  {
+   "no": 41,
+   "title": "達磨安心",
+   "name": "達磨",
+   "as_written": "達磨"
+  },
+  {
+   "no": 42,
+   "title": "女子出定",
+   "name": "世尊",
+   "as_written": "世尊"
+  },
+  {
+   "no": 43,
+   "title": "首山竹篦",
+   "name": "首山",
+   "as_written": "首山和尚"
+  },
+  {
+   "no": 44,
+   "title": "芭蕉拄杖",
+   "name": "芭蕉",
+   "as_written": "芭蕉和尚"
+  },
+  {
+   "no": 45,
+   "title": "他是阿誰",
+   "name": "東山演師祖",
+   "as_written": "東山演師祖"
+  },
+  {
+   "no": 46,
+   "title": "竿頭進步",
+   "name": "石霜",
+   "as_written": "石霜和尚"
+  },
+  {
+   "no": 47,
+   "title": "兜率三關",
+   "name": "兜率悅",
+   "as_written": "兜率悅和尚"
+  },
+  {
+   "no": 48,
+   "title": "乾峯一路",
+   "name": "乾峯",
+   "as_written": "乾峯和尚"
+  }
+ ]
+}
