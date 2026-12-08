@@ -144,6 +144,10 @@ def main():
 
     check(len({q["no"] for q in locate}) == 48, "公案定位未涵蓋 48 則")
     check(len(who) == 48 and len(verse) == 48, "禪師或頌題數不是 48")
+    # 所有題目不超過 WHO_LIMIT 字（使用者要求，G8）
+    for g, qs in (("定位", locate), ("禪師", who), ("頌", verse)):
+        for q in qs:
+            check(len(q["text"]) <= WHO_LIMIT, f"{g}{q['no']}：題目 {len(q['text'])} 字，超過 {WHO_LIMIT}")
 
     src = (ROOT / "data" / "source" / "T48n2005.xml").read_text(encoding="utf-8")
     header = {
@@ -176,6 +180,19 @@ def main():
     check(tpl.count(marker) == 1, "模板中資料標記不是剛好一個")
     out = tpl.replace(marker, json.dumps(payload, ensure_ascii=False))
     (ROOT / "web" / "index.html").write_text(out, encoding="utf-8")
+    # PWA（D-033）：Service Worker 版本＝網頁、manifest、圖示、背景圖的雜湊；內容改變時已安裝的 App 會更新
+    import hashlib
+    imgs = sorted(str(x.relative_to(ROOT / "web")) for x in (ROOT / "web" / "img").glob("*.webp"))
+    icons = sorted(str(x.relative_to(ROOT / "web")) for x in (ROOT / "web" / "icons").glob("*.png"))
+    hsh = hashlib.sha256(out.encode("utf-8"))
+    for f in ["manifest.webmanifest", *icons, *imgs]:
+        hsh.update((ROOT / "web" / f).read_bytes())
+    for f in imgs:
+        check(f'"{f}"' in out, f"背景圖 {f} 未被網頁使用")
+    check(len(icons) == 4, f"圖示應有 4 個，實際 {len(icons)}")
+    sw = (ROOT / "web" / "sw.template.js").read_text(encoding="utf-8")
+    sw = sw.replace("__VERSION__", hsh.hexdigest()[:12]).replace("__IMAGES__", ", ".join(f'"./{f}"' for f in imgs))
+    (ROOT / "web" / "sw.js").write_text(sw, encoding="utf-8")
 
     print(f"build_web: {checks - len(fails)}/{checks} 通過；"
           f"定位 {len(locate)} 題（遮字 {sum(q['masked'] for q in locate)}）、禪師 {len(who)}、頌 {len(verse)}")

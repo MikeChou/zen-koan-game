@@ -123,8 +123,9 @@ with sync_playwright() as p:
         for i in range(5):
             pg.click(".opt >> nth=0"); pg.click("#next")
         ok(pg.inner_text("#r-score").endswith("/ 50"), f"{tag} 5 題回合滿分 50")
-        t0 = pg.inner_text("#snd"); pg.click("#snd"); t1 = pg.inner_text("#snd"); pg.click("#snd")
-        ok(t0 == "音效：開" and t1 == "音效：關" and pg.inner_text("#snd") == "音效：開", f"{tag} 音效開關")
+        a = lambda: (pg.get_attribute("#snd", "aria-pressed"), pg.get_attribute("#snd", "aria-label"))
+        t0 = a(); pg.click("#snd"); t1 = a(); pg.click("#snd")
+        ok(t0 == ("true", "音效：開") and t1 == ("false", "音效：關") and a() == t0, f"{tag} 音效開關")
         pg.click("#to-home")
         # 關於頁
         pg.click("#about-link")

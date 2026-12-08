@@ -25,3 +25,7 @@ python3 tests/t_play.py web/index.html # 瀏覽器測試
 
 ## 古圖（v0.9 全頁背景）
 `python3 -I tools/build_art.py <原圖資料夾>` 由故宮 Open Data 原圖產生 `web/img/bg-*.webp`（整幅畫，只去裱邊）（原圖不放入 repo；裁切框記在腳本中）。部署時 gh-pages 需同時放入 `web/img/`。
+
+## App（PWA，v0.11）
+`web/manifest.webmanifest`、`web/sw.template.js`（build_web.py 產生 `web/sw.js`，版本＝網頁、manifest、圖示、背景圖的雜湊）、`web/icons/`（`python3 -I tools/make_icons.py <原圖資料夾>` 由丁雲鵬〈畫達摩〉頭像局部產生）。只在獨立網址（GitHub Pages）啟用；claude.ai 試玩頁在框架中不啟用。
+部署時 gh-pages 需放入：index.html、sw.js、manifest.webmanifest、icons/、img/、.nojekyll。

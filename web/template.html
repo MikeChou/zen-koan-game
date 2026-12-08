@@ -38,7 +38,17 @@ nav{display:flex;gap:10px;align-items:center}
 .link{border:0;background:none;padding:4px 2px;text-decoration:underline;text-underline-offset:3px;color:var(--muted);font-size:.9rem;min-height:32px;white-space:nowrap}
 .link:hover{color:var(--ink)}
 .back{border:1px solid var(--accent);background:#fff;color:var(--accent-d);padding:6px 16px;border-radius:999px;font-weight:700;font-size:.92rem;box-shadow:0 3px 0 var(--accent-soft);white-space:nowrap}
-@media (max-width:400px){header h1{font-size:1.15rem}nav{gap:6px}.link{font-size:.84rem}}
+/* 頁首開關（音效、音樂、安裝）：圖示＋短字；關閉時轉淡並出現斜線。窄螢幕只顯示圖示（D-032） */
+.tg{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.7);color:var(--ink);font-size:.84rem;white-space:nowrap}
+.tg svg{width:17px;height:17px;flex:none}
+.tg[aria-pressed=false]{color:var(--muted);background:transparent}
+.tg .off{display:none}.tg[aria-pressed=false] .off{display:inline}
+.tg#mus[aria-pressed=true]{color:var(--accent-d);border-color:color-mix(in srgb,var(--accent) 40%,#fff)}
+@media (max-width:400px){header h1{font-size:1.15rem}nav{gap:6px}.link{font-size:.84rem}.tg{padding:0 7px}.tg span{display:none}}
+@media (display-mode:standalone){body{padding-top:env(safe-area-inset-top)}}
+.insthelp{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:16px;box-shadow:0 12px 32px rgba(80,40,10,.18);padding:14px 18px;z-index:60;font-size:.95rem}
+.insthelp p{margin:0 0 8px}
+.tg#inst.sub{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px rgba(120,70,20,.08);padding:18px 20px;margin:14px 0}
 .intro{margin:0;font-family:var(--serif);font-size:1.15rem;background:linear-gradient(90deg,#C9744C,#C46F8A 60%,#8F79B8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .small{font-size:.86rem;color:var(--muted)}
@@ -133,8 +143,14 @@ body.art .ranges{background:rgba(255,255,255,.3);border-color:rgba(232,214,196,.
 <div class="wrap">
   <header>
     <h1 id="home-link" title="回首頁">禪學公案<span>·</span>無門關</h1>
-    <nav><button class="link" id="snd" aria-pressed="true">音效：開</button><button class="link" id="read-link">原文</button><button class="link" id="about-link">關於</button><button class="back" id="back" hidden>← 返回</button></nav>
+    <nav><button class="tg" id="snd" aria-pressed="true" aria-label="音效：開" title="音效開關"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>音效</span></button><button class="tg" id="mus" aria-pressed="false" aria-label="古箏音樂：關" title="古箏背景音樂開關"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.8" fill="currentColor"/><circle cx="17.5" cy="15" r="2.8" fill="currentColor"/><path class="off" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>音樂</span></button><button class="tg" id="inst" hidden title="安裝成 App"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg><span>安裝</span></button><button class="link" id="read-link">原文</button><button class="link" id="about-link">關於</button><button class="back" id="back" hidden>← 返回</button></nav>
   </header>
+
+  <div class="insthelp" id="insthelp" hidden role="dialog" aria-label="安裝說明">
+    <p><b>加到主畫面，像 App 一樣使用</b></p>
+    <div id="insthow"></div>
+    <button class="soft-btn" id="insthelpx">知道了</button>
+  </div>
 
   <section id="v-home">
     <div class="card">
@@ -211,6 +227,7 @@ body.art .ranges{background:rgba(255,255,255,.3);border-color:rgba(232,214,196,.
       <p class="small">CBETA 線上閱讀：cbetaonline.dila.edu.tw</p>
       <p class="small">例如第 40 則「何故𦗚？」：「𦗚」是罕見字，CBETA 註明其字形為「斬」在上、「耳」在下；後面的「？」是原文的問號。</p>
       <p class="small">罕見字（<span id="a-rare"></span>）以花園明朝（HanaMin）字型的極小子集顯示；該字型採 Hanazono Font License／SIL OFL-1.1 雙授權，本遊戲中的字族名改為 ZKRare。</p>
+      <p class="small">背景音樂為網頁即時合成的古箏風撥弦（五聲音階隨機生成），並非錄音，亦非特定曲目；音效同樣為即時合成。</p>
       <h3 style="font-size:1rem;margin-bottom:0">圖片來源</h3>
       <p class="small" style="margin-bottom:0">首頁與結果頁的背景古畫取自國立故宮博物院 Open Data，依 CC BY 4.0 使用；網頁上以淡化方式呈現，並去除裱邊。</p>
       <ul class="small credits" id="a-art"></ul>
@@ -273,7 +290,7 @@ function show(v){ for(const id of ["home","quiz","result","read","about"]) $("v-
   document.body.classList.toggle("art", v === "home" || v === "result");
   const sub = v === "read" || v === "about";
   $("read-link").hidden = $("about-link").hidden = sub || v === "quiz";
-  $("snd").hidden = sub; $("back").hidden = !sub;
+  $("snd").hidden = $("mus").hidden = sub; $("inst").classList.toggle("sub", sub || v === "quiz"); $("back").hidden = !sub;
   $("home-link").classList.toggle("locked", v === "quiz");
   if(v !== "read" && location.hash.startsWith("#case-")){ try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} } }
 
@@ -311,14 +328,122 @@ function tone(freq, start, dur, type, vol, glideTo){
 function sfx(kind){
   if(!soundOn) return;
   try{
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    if(actx.state === "suspended") actx.resume();
+    getActx();
     if(kind === "ok"){ tone(784, 0, .5, "sine", .16); tone(1175, .09, .7, "sine", .12); }      // 清亮的磬聲
     else if(kind === "no"){ tone(220, 0, .35, "triangle", .14, 165); }                          // 低沉木魚
     else if(kind === "end"){ [523, 659, 784, 1047].forEach((f,i) => tone(f, i*.14, .9, "sine", .11)); }
   }catch(e){}
 }
-function renderSnd(){ $("snd").textContent = "音效：" + (soundOn ? "開" : "關"); $("snd").setAttribute("aria-pressed", soundOn); }
+function getActx(){
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if(actx.state === "suspended") actx.resume();
+  return actx;
+}
+function renderSnd(){ $("snd").setAttribute("aria-pressed", soundOn); $("snd").setAttribute("aria-label", "音效：" + (soundOn ? "開" : "關")); }
+
+/* ---------- 古箏風背景音樂（D-032）：Web Audio 即時合成，不用音檔 ----------
+   D 宮五聲音階（D E F♯ A B），每分鐘 56 拍的慢板；樂句之間留白。音色：三角波＋泛音、撥弦噪音、低通濾波漸暗；
+   古箏特徵：按音（撥後把音推高一個全音）、揉弦（長音的輕微顫音）、刮奏（快速上行音群）、低音 D／A 襯底；殘響用合成脈衝。
+   預設關閉，記住設定；手機瀏覽器要求使用者點一下才能發聲，因此已開啟時會在第一次點畫面時開始；切到背景時暫停。 */
+const music = (() => {
+  const PENTA = [0, 2, 4, 7, 9], BEAT = 60 / 56, LEVEL = 0.5;
+  const midi = i => 50 + 12 * Math.floor(i / 5) + PENTA[((i % 5) + 5) % 5];   // i=0 為 D3
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const pickOne = a => a[Math.floor(Math.random() * a.length)];
+  let on = store.get("zk-music", "0") === "1", ctx = null, out = null, bus = null, noise = null;
+  let timer = null, next = 0, queue = [], pos = 7, running = false;
+  function setup(){
+    if(out) return;
+    ctx = getActx();
+    out = ctx.createGain(); out.gain.value = 0;
+    bus = ctx.createGain();
+    const dry = ctx.createGain(); dry.gain.value = .85;
+    const rev = ctx.createConvolver(), wet = ctx.createGain(); wet.gain.value = .32;
+    const n = Math.floor(ctx.sampleRate * 3.2), ir = ctx.createBuffer(2, n, ctx.sampleRate);
+    for(let ch = 0; ch < 2; ch++){ const d = ir.getChannelData(ch); for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
+    rev.buffer = ir;
+    noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .08), ctx.sampleRate);
+    const nd = noise.getChannelData(0); for(let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+    bus.connect(dry).connect(out); bus.connect(rev).connect(wet).connect(out); out.connect(comp).connect(ctx.destination);
+  }
+  // 一個撥弦音。bend：按音的半音數；vib：是否揉弦
+  function pluck(t, m, vel, dur, bend, vib){
+    const f = hz(m);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2 * vel, t + .005);
+    g.gain.exponentialRampToValueAtTime(.06 * vel, t + .35); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = .8;
+    lp.frequency.setValueAtTime(Math.min(9000, f * 12), t); lp.frequency.exponentialRampToValueAtTime(Math.max(500, f * 2.5), t + Math.min(1.2, dur));
+    let lfo = null;
+    if(vib){ lfo = ctx.createOscillator(); lfo.frequency.value = 5.2; const lg = ctx.createGain();
+      lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(14, t + .9); lfo.connect(lg); lfo._g = lg; lfo.start(t); lfo.stop(t + dur); }
+    [[1, 1, "triangle"], [2, .42, "sine"], [3, .2, "sine"], [4, .1, "sine"], [6, .04, "sine"]].forEach(([k, a, type]) => {
+      const o = ctx.createOscillator(); o.type = type;
+      o.frequency.setValueAtTime(f * k * (1 + .0012 * (k - 1)), t);
+      if(bend){ o.frequency.setValueAtTime(f * k, t + .28); o.frequency.linearRampToValueAtTime(f * k * Math.pow(2, bend / 12), t + .62); }
+      if(lfo) lfo._g.connect(o.detune);
+      const og = ctx.createGain(); og.gain.value = a; o.connect(og).connect(lp); o.start(t); o.stop(t + dur + .05);
+    });
+    lp.connect(g).connect(bus);
+    const nb = ctx.createBufferSource(); nb.buffer = noise;
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = Math.min(7000, f * 5); bp.Q.value = 1.2;
+    const ng = ctx.createGain(); ng.gain.setValueAtTime(.07 * vel, t); ng.gain.exponentialRampToValueAtTime(.0001, t + .05);
+    nb.connect(bp).connect(ng).connect(bus); nb.start(t); nb.stop(t + .08);
+  }
+  // 產生一個樂句：事件為 [距上一事件的拍數, 音(MIDI，null＝不發聲), 力度, 長度(秒), 按音半音數, 揉弦]
+  function phrase(){
+    const ev = [[0, midi(pickOne([-5, -2, 0])), .55, BEAT * 6, 0, false]];      // 低音襯底（D2／A2／D3）
+    let gap = 1;
+    if(Math.random() < .28){                                                      // 刮奏：快速上行九音
+      const i = 2 + Math.floor(Math.random() * 3);
+      for(let k = 0; k < 9; k++) ev.push([k ? .11 / BEAT : .5, midi(i + k), .35 + k * .04, 2.2, 0, false]);
+      pos = Math.min(14, i + 8); gap = 1.5;
+    }
+    const len = 5 + Math.floor(Math.random() * 5);
+    for(let k = 0; k < len; k++){
+      pos = Math.max(5, Math.min(14, pos + pickOne([-2, -1, -1, -1, 1, 1, 1, 2, 0, 3, -3])));
+      const last = k === len - 1, beats = last ? 3 : pickOne([.5, 1, 1, 1, 1.5, 2]);
+      const pc = PENTA[((pos % 5) + 5) % 5];
+      const bend = !last && Math.random() < .14 && (pc === 4 || pc === 9) ? 3 : 0;   // 按音：F♯→A、B→D（推小三度，仍在五聲內）
+      ev.push([gap, midi(pos), .7 + Math.random() * .25, Math.max(1.6, beats * BEAT * 2.2), bend, beats >= 2 || last]);
+      gap = beats;
+    }
+    ev.push([gap + 2 + Math.random() * 3, null]);                                 // 樂句後留白
+    return ev;
+  }
+  function tick(){
+    if(!running) return;
+    while(next < ctx.currentTime + 1.2){
+      if(!queue.length) queue = phrase();
+      const [gap, m, vel, dur, bend, vib] = queue.shift();
+      next += gap * BEAT;
+      if(m != null && next > ctx.currentTime - .05) pluck(Math.max(next, ctx.currentTime + .02), m, vel, dur, bend, vib);
+    }
+  }
+  function start(){
+    if(running) return;
+    try{
+      setup(); running = true; queue = []; next = ctx.currentTime + .15;
+      out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setValueAtTime(out.gain.value, ctx.currentTime);
+      out.gain.linearRampToValueAtTime(LEVEL, ctx.currentTime + 2);
+      tick(); timer = setInterval(tick, 250);
+    }catch(e){ running = false; }
+  }
+  function stop(){
+    if(!running) return;
+    running = false; clearInterval(timer); timer = null;
+    try{ out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setValueAtTime(out.gain.value, ctx.currentTime); out.gain.linearRampToValueAtTime(0, ctx.currentTime + .6); }catch(e){}
+  }
+  function render(){ $("mus").setAttribute("aria-pressed", on); $("mus").setAttribute("aria-label", "古箏音樂：" + (on ? "開" : "關")); }
+  function toggle(){ on = !on; store.set("zk-music", on ? "1" : "0"); render(); on ? start() : stop(); }
+  // 已開啟時：第一次點畫面才開始（瀏覽器自動播放限制）；切到背景暫停，回來續播
+  const firstGesture = () => { if(on && !document.hidden) start(); };
+  document.addEventListener("pointerdown", firstGesture, {once:true, capture:true});
+  document.addEventListener("keydown", firstGesture, {once:true, capture:true});
+  document.addEventListener("visibilitychange", () => { if(document.hidden) stop(); else if(on && ctx) start(); });
+  return { render, toggle, get on(){ return on; }, get running(){ return running; }, _phrase: phrase };
+})();
 
 function titleOptions(no, lo, hi){
   let pool = DATA.cases.filter(c => c.no>=lo && c.no<=hi && c.no!==no).map(c => c.no);
@@ -429,6 +554,7 @@ function openCase(n){
 $("read-link").onclick = () => { const cur = curView(); if(cur && cur !== "read") backTo = cur; readIndex(); };
 $("back").onclick = () => show(backTo === "read" || backTo === "about" ? "home" : backTo);
 $("snd").onclick = () => { soundOn = !soundOn; store.set("zk-sound", soundOn ? "1" : "0"); renderSnd(); if(soundOn) sfx("ok"); };
+$("mus").onclick = () => music.toggle();
 $("read-list").onclick = e => { const b = e.target.closest("button"); if(b) openCase(+b.dataset.n); };
 $("read-prev").onclick = () => openCase(readNo - 1);
 $("read-next").onclick = () => openCase(readNo + 1);
@@ -447,8 +573,41 @@ try{ DATA.rareChars.split("、").forEach(ch => document.fonts.load("20px ZKRare"
 pickArt();
 buildHome();
 renderSnd();
+music.render();
 if(!/^#case-\d{1,2}$/.test(location.hash)) show("home");
 route();
+
+/* ---------- PWA（D-033，比照聖經學習遊戲 D-042～D-045）：只在獨立網頁（GitHub Pages）啟用；claude.ai 試玩頁在框架中，不註冊 ---------- */
+(() => {
+  let framed = true; try { framed = window.self !== window.top; } catch(e){}
+  const secure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  if (framed || !secure) return;
+  const add = (rel, href, extra={}) => { const l = document.createElement("link"); l.rel = rel; l.href = href; Object.assign(l, extra); document.head.append(l); };
+  add("manifest", "manifest.webmanifest");
+  add("apple-touch-icon", "icons/apple-touch-icon.png");
+  add("icon", "icons/icon-192.png", {type:"image/png"});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (standalone) return;                                    // 已經是 App，不顯示安裝按鈕
+  const btn = $("inst"), help = $("insthelp");
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; });
+  window.addEventListener("appinstalled", () => { btn.hidden = true; help.hidden = true; deferred = null; });
+  const ua = navigator.userAgent;
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const inApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+  $("insthow").innerHTML = inApp ? "<p>你現在是在 LINE、Facebook 等 App 裡開啟網頁，這裡無法安裝。請點右上角選單，選「用預設瀏覽器開啟」（或「在 Chrome／Safari 中開啟」），再按一次「安裝」。</p>"
+    : ios ? "<p>用 <b>Safari</b> 開啟，點下方（iPad 在上方）的「分享」按鈕，再選「<b>加入主畫面</b>」。</p>"
+    : /SamsungBrowser/i.test(ua) ? "<p>點下方選單（≡），選「<b>新增頁面至</b>」→「<b>主畫面</b>」。</p>"
+    : /Android/i.test(ua) ? "<p>點 Chrome 右上角選單（⋮），選「<b>安裝應用程式</b>」或「<b>加到主畫面</b>」。</p>"
+    : "<p>電腦版 Chrome／Edge：點網址列右側的「安裝」圖示，或在選單中選「安裝無門關」。</p>";
+  btn.hidden = false;
+  btn.onclick = async () => {
+    if (deferred){ deferred.prompt(); try { await deferred.userChoice; } catch(e){} deferred = null; btn.hidden = true; }
+    else help.hidden = false;
+  };
+  $("insthelpx").onclick = () => { help.hidden = true; };
+})();
 </script>
 </body>
 </html>
