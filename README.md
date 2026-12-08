@@ -15,5 +15,5 @@ CBETA 授權：Available for non-commercial use when distributed with this heade
 ```
 python3 -I tools/extract_wumenguan.py data/source/T48n2005.xml data/wumenguan.json
 python3 -I tools/build_masters.py data/wumenguan.json data/masters_wumenguan.json
-python3 -I tools/verify.py data/wumenguan.json data/masters_wumenguan.json
+python3 -I tools/verify.py data/wumenguan.json data/masters_wumenguan.json data/aliases_wumenguan.json
 ```

@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """核對腳本：原文資料與「禪師是誰」資料都必須可由原文直接驗證。
 
-用法：python3 -I tools/verify.py data/wumenguan.json data/masters_wumenguan.json
+用法：python3 -I tools/verify.py data/wumenguan.json data/masters_wumenguan.json data/aliases_wumenguan.json
 """
 import json
 import sys
 
 
-def main(cases_path, masters_path):
+def main(cases_path, masters_path, aliases_path=None):
     cases = json.load(open(cases_path, encoding="utf-8"))
     masters = json.load(open(masters_path, encoding="utf-8"))
+    aliases = json.load(open(aliases_path, encoding="utf-8")) if aliases_path else {"groups": []}
     checks, fails = 0, []
 
     def check(ok, msg):
@@ -32,6 +33,15 @@ def main(cases_path, masters_path):
         c = by_no[m["no"]]
         check(m["title"] == c["title"], f"第{m['no']}則標題不符")
         check(c["case"].startswith(m["as_written"]), f"第{m['no']}則禪師名不在本則開頭")
+    names = {m["name"] for m in masters["items"]}
+    seen = set()
+    for g in aliases["groups"]:
+        check(len(g["names"]) >= 2, f"同人組少於兩個名字：{g['names']}")
+        check(bool(g.get("confirmed_by")), f"同人組未經確認：{g['names']}")
+        for n in g["names"]:
+            check(n in names, f"同人組名字不在禪師資料中：{n}")
+            check(n not in seen, f"名字出現在多個同人組：{n}")
+            seen.add(n)
     print(f"verify: {checks - len(fails)}/{checks} 通過")
     for f in fails:
         print("  失敗：", f)
@@ -39,4 +49,4 @@ def main(cases_path, masters_path):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1], sys.argv[2]))
+    sys.exit(main(*sys.argv[1:4]))
