@@ -1,5 +1,6 @@
-"""古圖測試（v0.8）：用法 python3 tests/t_art.py web/index.html
-檢查：首頁／結果頁圖片載入與輪替、圖說、關於頁五條故宮出處逐字、「出處」連到關於頁、390／1200px 無橫向溢出、無 JS 錯誤。"""
+"""古圖背景測試（v0.9，D-029）：用法 python3 tests/t_art.py web/index.html
+檢查：首頁與結果頁顯示全頁淡化背景、答題／原文／關於頁不顯示；直式螢幕用直幅畫、橫式用橫幅畫；背景圖可載入；
+圖說；關於頁五條故宮出處逐字；「出處」連到關於頁並可返回；390／1200px 無橫向溢出；無 JS 錯誤。"""
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -8,38 +9,51 @@ URL = Path(sys.argv[1]).resolve().as_uri()
 NPM = "國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw"
 CREDITS = ["明丁雲鵬畫達摩　軸", "清姚文瀚畫達摩像　軸", "民國吳徵松蔭達摩　單片",
            "明唐寅畫山水人物　冊　山間騎犢", "明唐寅畫山水人物　冊　簑笠歸漁"]
+TALL = {"img/bg-ding.webp", "img/bg-yao.webp", "img/bg-wu.webp"}
+WIDE = {"img/bg-wu.webp", "img/bg-qidu.webp", "img/bg-guiyu.webp"}
 n = 0; fails = []
 def check(ok, msg):
     global n; n += 1
     if not ok: fails.append(msg)
 
+def bg_on(pg): return pg.evaluate("document.body.classList.contains('art') && getComputedStyle(document.getElementById('bg')).opacity !== '0'")
+def bg_src(pg): return pg.evaluate("artNow.src")
+def loads(pg, src): return pg.evaluate("s => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = s; })", src)
+
 with sync_playwright() as p:
     b = p.chromium.launch(); errs = []
-    seen_home, seen_res = set(), set()
-    for w, h in ((390, 844), (1200, 900)):
+    for src in TALL | WIDE:
+        pg = b.new_page(); pg.goto(URL); check(loads(pg, src) > 1000, f"背景圖無法載入 {src}"); pg.close()
+    for w, h, pool in ((390, 844, TALL), (1200, 860, WIDE)):
+        seen = set()
         for rep in range(8):
             pg = b.new_page(viewport={"width": w, "height": h}); pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.goto(URL); pg.wait_for_function("document.querySelector('#home-art img').complete")
-            nat, src = pg.eval_on_selector("#home-art img", "i=>[i.naturalWidth, i.getAttribute('src')]")
-            check(nat == 1200, f"{w} 首頁圖未載入 {src}"); seen_home.add(src)
-            check("國立故宮博物院 CC BY 4.0" in pg.inner_text("#home-art figcaption"), f"{w} 首頁圖說")
+            pg.goto(URL); pg.wait_for_timeout(450)
+            s = bg_src(pg); seen.add(s)
+            check(s in pool, f"{w} 背景用錯直橫：{s}")
+            check(bg_on(pg), f"{w} 首頁未顯示背景")
+            check("國立故宮博物院 CC BY 4.0" in pg.inner_text("#home-credit"), f"{w} 首頁圖說")
             check(not pg.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{w} 首頁橫向溢出")
-            ih = pg.eval_on_selector("#home-art img", "i=>i.getBoundingClientRect().height/i.getBoundingClientRect().width")
-            check(abs(ih - 0.5) < 0.02, f"{w} 首頁圖比例 {ih:.2f}")
-            if rep < 3:
-                pg.click(".game[data-g=who]"); pg.evaluate("setCount(1)"); pg.click("#start")
-                pg.click("#q-opts button >> nth=0"); pg.click("#next")
-                pg.wait_for_function("document.querySelector('#result-art img').complete")
-                nat, src = pg.eval_on_selector("#result-art img", "i=>[i.naturalWidth, i.getAttribute('src')]")
-                check(nat == 1200, f"{w} 結果頁圖未載入 {src}"); seen_res.add(src)
+            if rep < 2:
+                pg.click(".game[data-g=locate]"); pg.evaluate("setCount(1)"); pg.click("#start"); pg.wait_for_timeout(450)
+                check(not bg_on(pg), f"{w} 答題頁不應有背景")
+                pg.click("#q-opts button >> nth=0"); pg.click("#next"); pg.wait_for_timeout(450)
+                check(bg_on(pg), f"{w} 結果頁未顯示背景")
+                check(bg_src(pg) in pool, f"{w} 結果頁背景用錯直橫")
                 check(not pg.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{w} 結果頁橫向溢出")
-                pg.click("#result-art .to-about")
+                pg.click("#result-credit .to-about"); pg.wait_for_timeout(450)
                 check(pg.is_visible("#v-about"), f"{w} 出處未開啟關於頁")
+                check(not bg_on(pg), f"{w} 關於頁不應有背景")
                 items = pg.eval_on_selector_all("#a-art li", "ls=>ls.map(l=>l.textContent)")
                 check(items == [c + "。" + NPM for c in CREDITS], f"{w} 出處文字不符：{items}")
                 pg.click("#back"); check(pg.is_visible("#v-result"), f"{w} 返回未回結果頁")
+                pg.click("#read-link"); pg.wait_for_timeout(450); check(not bg_on(pg), f"{w} 原文頁不應有背景")
             pg.close()
-    check(len(seen_home) >= 2, f"首頁圖未輪替：{seen_home}")
+        check(len(seen) >= 2, f"{w} 背景未輪替：{seen}")
+    # 轉向：直式 → 橫式應換成橫幅畫
+    pg = b.new_page(viewport={"width": 390, "height": 844}); pg.goto(URL); pg.wait_for_timeout(300)
+    pg.set_viewport_size({"width": 1000, "height": 600}); pg.wait_for_timeout(300)
+    check(bg_src(pg) in WIDE, f"轉橫式後未換橫幅畫：{bg_src(pg)}")
     check(not errs, f"JS 錯誤：{errs}")
 print(f"t_art: {n - len(fails)}/{n} 通過")
 for f in fails: print("  ✗", f)
