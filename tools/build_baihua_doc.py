@@ -1,0 +1,167 @@
+"""白話解說審查文件產生器（D-034）
+用法：python3 -I tools/build_baihua_doc.py data/baihua/drafts_pilot.json docs/baihua/<輸出>.md
+- 原文一律由程式從 data/wumenguan.json 取出（D-004），白話稿來自 drafts JSON；兩者逐段對齊。
+- 檢查：句段數一致；每條註釋的詞語是該則原文中的字串；依據只能是 原文／外部／解讀；
+  讀法提示中的「」引語若不在原文中，列為「非原文引語」供人工確認（不視為錯誤）。"""
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from segment import segments  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+PART = {"case": ("本則", "本"), "comment": ("無門曰", "曰"), "verse": ("頌", "頌")}
+BASIS = {"原文": "可由原文本身確認", "外部": "一般佛學或禪宗史知識，須查證出處", "解讀": "有不同理解的說法，屬詮釋"}
+
+BRIEF = """## 一、給審查 AI 的任務說明
+
+**你的角色**：你是熟悉禪宗典籍、唐宋禪錄語言與佛學辭典的審稿人。請審查下面《無門關》白話稿的品質。白話稿由另一個 AI（Claude）撰寫，委託人要你獨立把關。
+
+**你會看到**：每一則包含（1）原文：由程式從 CBETA 電子佛典 T48n2005 取出，**不是**撰稿者手打；（2）逐段對照：原文切成句段，每段配一段白話；（3）註釋：每條標有「依據」；（4）讀法提示。
+
+**撰稿原則（請據此審查）**
+1. 白話只把話說清楚，**不替讀者下結論**。公案沒有標準答案，讀法提示只能提出問題，不能給答案或單一義理結論。
+2. 忠於原文：不漏譯、不添加原文沒有的情節或義理；為了通順而補的字放在括號內。
+3. 對象是一般大眾（台灣），用現代淺白中文。
+4. 註釋的「依據」分三種：
+   - **原文**：可由原文本身確認。
+   - **外部**：一般佛學或禪宗史知識（人名全名、生卒、術語定義等），**撰稿者是憑記憶寫的，必須查證**。
+   - **解讀**：有不同理解的說法。
+
+**請逐項檢查**
+- **A 忠實度**：每段白話與原文是否相符？有無漏譯、增譯、誤譯、語氣錯誤（例如疑問譯成肯定）？
+- **B 註釋事實**：所有「外部」註釋逐條查證，並寫出可核對的出處（例如 CBETA 某經某卷、《佛光大辭典》某詞條、《景德傳燈錄》某卷）。查不到就寫「無法確認」，**不要猜測或編造出處**。
+- **C 解讀分寸**：「解讀」註釋是否只呈現一種說法卻像定論？若有其他常見理解，請補充。
+- **D 不說死**：讀法提示有沒有暗示標準答案？翻譯本身有沒有夾帶義理結論？
+- **E 可讀性**：一般讀者看不看得懂？有無過於文言、或過於口語而失真之處？
+- **F 遺漏**：有沒有一般讀者一定會卡住、卻沒有註釋的詞語？
+
+**請不要**
+- 不要修改原文。若懷疑原文（CBETA 錄文）本身有誤，只要回報，不要改。
+- 不要整篇重寫；只回報問題並給出建議修改。
+- 不要用你的記憶補造出處或典故；不確定就標示不確定。
+
+**嚴重度**
+- **高**：意思譯錯、事實錯誤、編造內容、給了標準答案。必須改。
+- **中**：不夠精確、有爭議卻寫成定論、明顯遺漏註釋。建議改。
+- **低**：用字、語氣、通順度。可改可不改。
+
+**回報格式**（請照這個格式，方便撰稿者逐條處理）
+
+```
+### 第N則 審查結果
+| 位置 | 類別 | 嚴重度 | 原稿 | 建議修改 | 理由與出處 |
+|---|---|---|---|---|---|
+| 1-本-2 | A 忠實度 | 高 | （原稿文字） | （建議文字） | （說明；外部事實請附出處） |
+| 註 3 | B 註釋事實 | 中 | … | … | … |
+
+外部註釋查證結果：註 1 ✓（出處：…）；註 4 無法確認；……
+本則結論：通過／修改後通過／需重寫
+```
+
+位置代號：「1-本-2」＝第1則本則第2段；「1-曰-3」＝第1則無門曰第3段；「1-頌-1」＝第1則頌；「註 3」＝該則註釋第3條；「提示 2」＝該則讀法提示第2條。
+
+最後請給**整體評估**：三則的整體品質、撰稿風格是否適合繼續用在其餘 45 則、以及你最希望撰稿者改進的三件事。
+"""
+
+USAGE = """## 委託人使用方式
+
+把這個檔案整份交給審查用的 AI（上傳檔案或貼上全文），並附上一句：
+
+> 請依檔案中「一、給審查 AI 的任務說明」審查這份白話稿，照指定格式回報。
+
+收到審查結果後，把結果貼回給 Claude，Claude 會逐條處理（接受修改、或說明不接受的理由），再產生修訂版。
+"""
+
+
+def main():
+    drafts_path, out_path = Path(sys.argv[1]), Path(sys.argv[2])
+    drafts = json.loads(drafts_path.read_text(encoding="utf-8"))
+    src_path = ROOT / "data" / "wumenguan.json"
+    src_bytes = src_path.read_bytes()
+    src = json.loads(src_bytes)
+    by_no = {c["no"]: c for c in src["cases"]}
+    checks, fails, own_quotes = 0, [], []
+
+    def check(ok, msg):
+        nonlocal checks
+        checks += 1
+        if not ok:
+            fails.append(msg)
+
+    nos = sorted(int(k) for k in drafts["cases"])
+    md = []
+    md.append(f"# 《無門關》白話解說 試做稿（第{'、'.join(map(str, nos))}則）— 審查用")
+    md.append("")
+    md.append(f"稿本：{drafts['version']}｜撰稿：{drafts['author']}｜日期：{drafts['date']}｜"
+              f"原文：{src['source']}，由程式取出（data/wumenguan.json，SHA-256 前 12 碼 {hashlib.sha256(src_bytes).hexdigest()[:12]}）")
+    md.append("")
+    md.append(USAGE)
+    md.append(BRIEF)
+    md.append("## 二、白話稿")
+    md.append("")
+    for no in nos:
+        c, d = by_no[no], drafts["cases"][str(no)]
+        full = c["case"] + c["comment"] + c["verse"]
+        md.append(f"### 第{no}則　{c['title']}")
+        md.append("")
+        md.append("**原文**（程式取出，請勿修改）")
+        md.append("")
+        md.append(f"> 本則：{c['case']}")
+        md.append(">")
+        md.append(f"> {c['comment']}")
+        md.append(">")
+        md.append(f"> 頌：{c['verse']}")
+        md.append("")
+        md.append("**逐段對照**")
+        md.append("")
+        md.append("| 位置 | 原文 | 白話 |")
+        md.append("|---|---|---|")
+        for key, (label, short) in PART.items():
+            segs, tr = segments(c[key]), d[key]
+            check(len(segs) == len(tr), f"第{no}則{label}：原文 {len(segs)} 段，白話 {len(tr)} 段")
+            for i, (s, t) in enumerate(zip(segs, tr), 1):
+                check("|" not in s + t, f"第{no}則{label}第{i}段含「|」")
+                md.append(f"| {no}-{short}-{i} | {s} | {t} |")
+        md.append("")
+        md.append("**註釋**")
+        md.append("")
+        md.append("| 註 | 詞語 | 說明 | 依據 |")
+        md.append("|---|---|---|---|")
+        for i, n in enumerate(d["notes"], 1):
+            check(n["term"] in full, f"第{no}則註{i}：詞語「{n['term']}」不在原文中")
+            check(n["basis"] in BASIS, f"第{no}則註{i}：依據「{n['basis']}」不合規定")
+            md.append(f"| {i} | {n['term']} | {n['note']} | {n['basis']} |")
+        md.append("")
+        md.append("**讀法提示**（只提問，不給答案）")
+        md.append("")
+        for i, h in enumerate(d["hints"], 1):
+            md.append(f"{i}. {h}")
+            for q in re.findall(r"「([^「」]+)」", h):
+                if q not in full:
+                    own_quotes.append(f"第{no}則提示{i}：「{q}」")
+        md.append("")
+    md.append("## 附錄：依據分類")
+    md.append("")
+    for k, v in BASIS.items():
+        md.append(f"- **{k}**：{v}")
+    md.append("")
+    md.append(f"原文來源：{src['source']}。授權：{src['licence']}")
+    md.append("")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(md), encoding="utf-8")
+    print(f"build_baihua_doc: {checks - len(fails)}/{checks} 通過 → {out_path}")
+    for f in fails:
+        print("  失敗：", f)
+    if own_quotes:
+        print("  非原文引語（撰稿者自己的話或白話，請人工確認）：")
+        for q in own_quotes:
+            print("   ", q)
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
