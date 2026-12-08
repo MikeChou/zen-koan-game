@@ -39,6 +39,7 @@ LOGIC = """() => {
       } else {
         const src = g === "verse" ? byNo[q.no].verse : byNo[q.no].case;
         if (g === "verse" && q.text !== src) errs.push(`verse ${q.no}: 頌與原文不符`);
+        if (g === "locate" && q.masked) { round.i = round.qs.indexOf(q); renderQ(); if (!document.getElementById("q-ask").textContent.includes("遮住的標題字")) errs.push(`locate ${q.no}: 遮字題缺說明`); }
         if (g === "locate" && !q.masked && !src.includes(q.text)) errs.push(`locate ${q.no}: 句子不在本則`);
       }
       { let st=[]; for (const ch of q.text) { if ("「『".includes(ch)) st.push(ch); else if ("」』".includes(ch)) { if (st.pop() !== (ch==="」"?"「":"『")) { errs.push(`${g} ${q.no}: 引號不成對`); break; } } }
@@ -60,6 +61,8 @@ with sync_playwright() as p:
         ok(pg.title() == "禪學公案遊戲｜無門關", f"{tag} 標題")
         ok(pg.locator('meta[name="robots"][content="noindex"]').count() == 1, f"{tag} noindex")
         ok(pg.is_disabled("#start"), f"{tag} 未選遊戲時不能開始")
+        ys = pg.evaluate("[...document.querySelectorAll('.game')].map(b=>Math.round(b.getBoundingClientRect().top))")
+        ok(len(set(ys)) == 1, f"{tag} 三種遊戲按鈕同一列 {ys}")
         for g, gname in [("locate", "公案定位"), ("who", "禪師是誰"), ("verse", "頌與本則配對")]:
             pg.click("#home-link")
             pg.click(f'.game[data-g="{g}"]')
@@ -89,8 +92,11 @@ with sync_playwright() as p:
         ok("第40則" in pg.inner_text("#read-body") and pg.evaluate("location.hash") == "#case-40", f"{tag} 點選第40則並更新網址")
         pg.click("#read-next")
         ok("第41則" in pg.inner_text("#read-body"), f"{tag} 下一則")
-        pg.click("#home-link")
-        ok(pg.evaluate("location.hash") == "", f"{tag} 離開原文清除網址標記")
+        pg.click("#read-back")
+        ok(pg.is_visible("#v-result") and pg.evaluate("location.hash") == "", f"{tag} 原文頁「返回」回到前一畫面並清除網址標記")
+        pg.click("#read-link")
+        ok(pg.is_visible("#read-back"), f"{tag} 原文目錄有「返回」")
+        pg.click("#read-back")
         pg2 = b.new_page(viewport={"width": w, "height": h})
         pg2.goto(page_path.as_uri() + "#case-40")
         ok(pg2.is_visible("#read-body") and "趯倒淨瓶" in pg2.inner_text("#read-body"), f"{tag} 網址 #case-40 直接開第40則")

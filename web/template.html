@@ -28,10 +28,11 @@ header h1 span{color:var(--accent)}
 .link{background:none;border:none;color:var(--soft);font-size:.95rem;cursor:pointer;padding:6px 4px;text-decoration:underline}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
 .lead{color:var(--soft);margin:4px 0 0}
-.games{display:grid;gap:10px}
-.game{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.game{display:block;width:100%;text-align:center;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer}
 .game[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
-.game b{font-size:1.1rem}
+.game b{font-size:1.05rem;display:block}
+@media (max-width:480px){.game{padding:12px 6px}.game b{font-size:.98rem}.game small{font-size:.78rem;line-height:1.45}}
 .game small{display:block;color:var(--soft);margin-top:2px}
 .ranges{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.95rem}
@@ -125,6 +126,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-a
   </section>
 
   <section id="v-read" hidden>
+    <button class="secondary" id="read-back" style="margin-bottom:4px">← 返回</button>
     <div id="read-index">
       <div class="card"><p style="margin:0">《無門關》四十八則原文。點選標題閱讀。</p>
         <p class="lead small">也可以直接用網址指定，例如在網址後面加上 #case-40 就會打開第 40 則。</p></div>
@@ -149,6 +151,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-a
       <p class="small">發行：<span id="a-dist"></span><br>原檔日期：<span id="a-date"></span><br>授權：<code id="a-avail"></code></p>
       <p class="small">CBETA 原檔僅供非商業使用，散布時須保留原檔標頭。本遊戲免費、非商業。原檔（含標頭）保存在本專案的程式庫中。</p>
       <p class="small">CBETA 線上閱讀：cbetaonline.dila.edu.tw</p>
+      <p class="small">例如第 40 則「何故𦗚？」：「𦗚」是罕見字，CBETA 註明其字形為「斬」在上、「耳」在下；後面的「？」是原文的問號。</p>
       <p class="small">罕見字（<span id="a-rare"></span>）以花園明朝（HanaMin）字型的極小子集顯示；該字型採 Hanazono Font License／SIL OFL-1.1 雙授權，本遊戲中的字族名改為 ZKRare。</p>
     </div>
     <button class="secondary" id="about-back">返回</button>
@@ -222,7 +225,7 @@ function renderQ(){
   const q = round.qs[round.i];
   $("q-count").textContent = `${round.i+1} / ${round.qs.length}　得分 ${round.score}`;
   $("q-prog").style.width = (round.i / round.qs.length * 100) + "%";
-  $("q-ask").textContent = GAMES[round.game].ask;
+  $("q-ask").textContent = GAMES[round.game].ask + (q.masked ? "（□ 是遮住的標題字，以免直接看出答案）" : "");
   $("q-text").innerHTML = withMask(q.text);
   $("q-opts").innerHTML = q.options.map((o,k) => `<button class="opt" data-k="${k}">${esc(o.label)}</button>`).join("");
   $("q-fb").textContent = ""; $("q-fb").className = "fb";
@@ -286,14 +289,15 @@ function openCase(n){
   $("read-index").hidden = true; $("read-one").hidden = false; show("read");
   try{ if(location.hash !== "#case-" + readNo) history.replaceState(null, "", "#case-" + readNo); }catch(e){}
 }
-$("read-link").onclick = readIndex;
+$("read-link").onclick = () => { const cur = curView(); if(cur && cur !== "read") backTo = cur; readIndex(); };
+$("read-back").onclick = () => show(backTo === "read" ? "home" : backTo);
 $("read-list").onclick = e => { const b = e.target.closest("button"); if(b) openCase(+b.dataset.n); };
 $("read-prev").onclick = () => openCase(readNo - 1);
 $("read-next").onclick = () => openCase(readNo + 1);
 $("read-toc").onclick = readIndex;
 function route(){ const m = /^#case-(\d{1,2})$/.exec(location.hash); if(m && +m[1] >= 1 && +m[1] <= 48) openCase(+m[1]); }
 window.addEventListener("hashchange", route);
-$("about-back").onclick = () => show(backTo);
+$("about-back").onclick = () => backTo === "read" ? (location.hash ? show("read") : readIndex()) : show(backTo);
 $("a-title").textContent = DATA.header.title;
 $("a-dist").textContent = DATA.header.distributor;
 $("a-date").textContent = DATA.header.date;
