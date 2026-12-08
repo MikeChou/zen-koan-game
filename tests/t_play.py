@@ -30,7 +30,7 @@ LOGIC = """() => {
     for (const q of round.qs) {
       if (q.no < lo || q.no > hi) errs.push(`${g}/${r}: 超出範圍 ${q.no}`);
       const vals = q.options.map(o=>o.value);
-      if (vals.length !== 4 || new Set(vals).size !== 4) errs.push(`${g}: 選項不是四個不同值`);
+      if (vals.length !== 3 || new Set(vals).size !== 3) errs.push(`${g}: 選項不是三個不同值`);
       if (vals.filter(v=>v===q.correct).length !== 1) errs.push(`${g}: 正解不在選項中`);
       if (g === "who") {
         for (const grp of DATA.aliases) if (vals.filter(v=>grp.includes(v)).length > 1) errs.push(`who: 同人同題 ${vals}`);
@@ -40,6 +40,9 @@ LOGIC = """() => {
         const src = g === "verse" ? byNo[q.no].verse : byNo[q.no].case;
         if (g === "verse" && q.text !== src) errs.push(`verse ${q.no}: 頌與原文不符`);
         if (g === "locate" && !q.masked && !src.includes(q.text)) errs.push(`locate ${q.no}: 句子不在本則`);
+      }
+      { let st=[]; for (const ch of q.text) { if ("「『".includes(ch)) st.push(ch); else if ("」』".includes(ch)) { if (st.pop() !== (ch==="」"?"「":"『")) { errs.push(`${g} ${q.no}: 引號不成對`); break; } } }
+        if (st.length) errs.push(`${g} ${q.no}: 引號不成對`);
       }
     }
   }
@@ -63,6 +66,7 @@ with sync_playwright() as p:
             pg.click('.chip[data-r="1"]')
             pg.click("#start")
             ok(pg.is_visible("#v-quiz"), f"{tag} {gname} 進入作答")
+            ok(pg.locator(".opt").count() == 3, f"{tag} {gname} 三個選項")
             for i in range(10):
                 pg.click(".opt >> nth=0" if i % 2 else ".opt >> nth=1")
                 ok(pg.is_visible("#q-src"), f"{tag} {gname} 第{i+1}題可展開原文")
@@ -78,6 +82,21 @@ with sync_playwright() as p:
         # 中途結束
         pg.click("#again"); pg.click(".opt >> nth=0"); pg.click("#quit")
         ok(pg.inner_text("#r-score") == pg.inner_text("#r-score") and pg.inner_text("#r-score").endswith("/ 10"), f"{tag} 中途結束只計已答題")
+        # 原文閱讀
+        pg.click("#read-link")
+        ok(pg.locator("#read-list button").count() == 48, f"{tag} 原文目錄 48 則")
+        pg.click('#read-list button[data-n="40"]')
+        ok("第40則" in pg.inner_text("#read-body") and pg.evaluate("location.hash") == "#case-40", f"{tag} 點選第40則並更新網址")
+        pg.click("#read-next")
+        ok("第41則" in pg.inner_text("#read-body"), f"{tag} 下一則")
+        pg.click("#home-link")
+        ok(pg.evaluate("location.hash") == "", f"{tag} 離開原文清除網址標記")
+        pg2 = b.new_page(viewport={"width": w, "height": h})
+        pg2.goto(page_path.as_uri() + "#case-40")
+        ok(pg2.is_visible("#read-body") and "趯倒淨瓶" in pg2.inner_text("#read-body"), f"{tag} 網址 #case-40 直接開第40則")
+        if shots:
+            pg2.screenshot(path=str(shots / f"{tag}_case40.png"), full_page=True)
+        pg2.close()
         # 關於頁
         pg.click("#about-link")
         about = pg.inner_text("#v-about")

@@ -26,6 +26,40 @@ def sentences(text):
     return [m.group(0) for m in re.finditer(r"[^。？！]+[。？！]」?", text)]
 
 
+OPEN, CLOSE = "「『", "」』"
+PAIR = {"」": "「", "』": "『"}
+
+
+def balanced(text):
+    st = []
+    for ch in text:
+        if ch in OPEN:
+            st.append(ch)
+        elif ch in CLOSE:
+            if not st or st[-1] != PAIR[ch]:
+                return False
+            st.pop()
+    return not st
+
+
+def trim_quotes(text):
+    """去掉句子頭尾落單的引號（只刪字、不加字，結果仍是原文子字串）。"""
+    while text and text[0] in CLOSE:
+        text = text[1:]
+    while text and text[-1] in CLOSE and not balanced(text):
+        text = text[:-1]
+    # 仍有落單的開引號：取最後一個落單開引號之後的文字
+    st = []
+    for i, ch in enumerate(text):
+        if ch in OPEN:
+            st.append(i)
+        elif ch in CLOSE and st:
+            st.pop()
+    if st:
+        text = text[st[-1] + 1:]
+    return text
+
+
 def mask_all(text, words):
     for w in sorted(words, key=len, reverse=True):
         text = text.replace(w, MASK * len(w))
@@ -55,15 +89,21 @@ def main():
         no, title, case = c["no"], c["title"], c["case"]
         bg = bigrams(title)
         # 公案定位：本則中不含標題字樣的句子（D-008）；沒有時改用本則遮標題字（D-014，待確認）
-        good = [s for s in sentences(case) if 8 <= len(s) <= 45 and not any(b in s for b in bg)]
+        good = [t for t in (trim_quotes(x) for x in sentences(case))
+                if 8 <= len(t) <= 45 and balanced(t) and not any(b in t for b in bg)]
+        # 去重：同一則中，被另一句完整包含的句子不再出題
+        good = list(dict.fromkeys(good))
+        good = [t for t in good if not any(t != u and t in u for u in good)]
         if good:
             for s in good:
                 check(s in case, f"定位{no}：句子不在本則中")
+                check(balanced(s), f"定位{no}：引號不成對")
                 locate.append({"no": no, "text": s, "masked": False})
         else:
             m = mask_all(case, bg)
             check(unmask_ok(m, case), f"定位{no}：遮字後與原文不符")
             check(not any(b in m for b in bg), f"定位{no}：仍含標題字樣")
+            check(balanced(m), f"定位{no}：引號不成對")
             locate.append({"no": no, "text": m, "masked": True})
         # 禪師是誰：遮住開頭人物名（D-012）
         ms = masters[no]
@@ -71,9 +111,11 @@ def main():
         check(case.startswith(name), f"禪師{no}：名字不在本則開頭")
         q = MASK * len(name) + case[len(name):]
         check(unmask_ok(q, case), f"禪師{no}：遮字後與原文不符")
+        check(balanced(q), f"禪師{no}：引號不成對")
         who.append({"no": no, "text": q, "answer": name})
         # 頌與本則配對
         check(bool(c["verse"]), f"頌{no}：缺頌")
+        check(balanced(c["verse"]), f"頌{no}：引號不成對")
         verse.append({"no": no, "text": c["verse"]})
 
     check(len({q["no"] for q in locate}) == 48, "公案定位未涵蓋 48 則")

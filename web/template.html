@@ -21,6 +21,7 @@
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.7}
 button{font-family:inherit;color:inherit}
 .wrap{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+nav{display:flex;gap:6px}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 header h1{font-size:1.25rem;margin:0;letter-spacing:.08em;cursor:pointer}
 header h1 span{color:var(--accent)}
@@ -64,6 +65,10 @@ details.src summary{cursor:pointer;color:var(--soft)}
 .small{font-size:.9rem;color:var(--soft)}
 .about p{margin:.4em 0}
 code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-all}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.toc button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font-size:1rem}
+.toc button small{color:var(--soft);margin-right:6px}
+#v-read .row .secondary{flex:1}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -71,13 +76,13 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-a
 <div class="wrap">
   <header>
     <h1 id="home-link" title="回首頁">禪學公案<span>·</span>無門關</h1>
-    <button class="link" id="about-link">關於</button>
+    <nav><button class="link" id="read-link">原文</button><button class="link" id="about-link">關於</button></nav>
   </header>
 
   <section id="v-home">
     <div class="card">
       <p style="margin:0">《無門關》四十八則，用三種小遊戲熟悉公案的出處、人物與頌。</p>
-      <p class="lead small">題目全部取自原文。每回合 10 題，每題 10 分。</p>
+      <p class="lead small">題目全部取自原文。每回合 10 題，三選一，每題 10 分。</p>
     </div>
     <div class="games" id="games"></div>
     <div class="card">
@@ -119,6 +124,22 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-a
     </div>
   </section>
 
+  <section id="v-read" hidden>
+    <div id="read-index">
+      <div class="card"><p style="margin:0">《無門關》四十八則原文。點選標題閱讀。</p>
+        <p class="lead small">也可以直接用網址指定，例如在網址後面加上 #case-40 就會打開第 40 則。</p></div>
+      <div class="toc" id="read-list"></div>
+    </div>
+    <div id="read-one" hidden>
+      <div class="card src" id="read-body"></div>
+      <div class="row">
+        <button class="secondary" id="read-prev">← 上一則</button>
+        <button class="secondary" id="read-toc">目錄</button>
+        <button class="secondary" id="read-next">下一則 →</button>
+      </div>
+    </div>
+  </section>
+
   <section id="v-about" hidden>
     <div class="card about">
       <h2 style="margin-top:0;font-size:1.15rem">關於</h2>
@@ -142,7 +163,7 @@ const GAMES = {
   verse:  {name:"頌與本則配對", desc:"看一首頌，選出對應的公案", ask:"這首頌屬於哪一則？"}
 };
 const RANGES = [[1,48,"全部 48 則"],[1,16,"第 1–16 則"],[17,32,"第 17–32 則"],[33,48,"第 33–48 則"]];
-const ROUND = 10;
+const ROUND = 10, OPTS = 3;
 const byNo = Object.fromEntries(DATA.cases.map(c => [c.no, c]));
 const $ = id => document.getElementById(id);
 let pick = {game:null, range:0}, round = null;
@@ -151,7 +172,8 @@ function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.f
 function esc(s){ return s.replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
 function withMask(s){ return esc(s).replace(/□+/g, m => `<span class="m">${m}</span>`); }
 function aliasGroup(name){ return DATA.aliases.find(g => g.includes(name)) || [name]; }
-function show(v){ for(const id of ["home","quiz","result","about"]) $("v-"+id).hidden = id !== v; window.scrollTo(0,0); }
+function show(v){ for(const id of ["home","quiz","result","read","about"]) $("v-"+id).hidden = id !== v; window.scrollTo(0,0);
+  if(v !== "read" && location.hash.startsWith("#case-")){ try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} } }
 
 function buildHome(){
   $("games").innerHTML = Object.entries(GAMES).map(([k,g]) =>
@@ -166,16 +188,16 @@ function buildHome(){
 
 function titleOptions(no, lo, hi){
   let pool = DATA.cases.filter(c => c.no>=lo && c.no<=hi && c.no!==no).map(c => c.no);
-  if(pool.length < 3) pool = DATA.cases.filter(c => c.no!==no).map(c => c.no);
-  return shuffle([no, ...shuffle(pool).slice(0,3)]).map(n => ({label:`第${n}則　${byNo[n].title}`, value:n}));
+  if(pool.length < OPTS-1) pool = DATA.cases.filter(c => c.no!==no).map(c => c.no);
+  return shuffle([no, ...shuffle(pool).slice(0,OPTS-1)]).map(n => ({label:`第${n}則　${byNo[n].title}`, value:n}));
 }
 function nameOptions(answer, lo, hi){
   const used = new Set(aliasGroup(answer));
-  const pick3 = list => { const out=[]; for(const n of shuffle(list)){ if(out.length===3) break; if(used.has(n)) continue; out.push(n); aliasGroup(n).forEach(x=>used.add(x)); } return out; };
+  const pickN = list => { const out=[]; for(const n of shuffle(list)){ if(out.length===OPTS-1) break; if(used.has(n)) continue; out.push(n); aliasGroup(n).forEach(x=>used.add(x)); } return out; };
   const inRange = [...new Set(DATA.games.who.filter(q => q.no>=lo && q.no<=hi).map(q => q.answer))];
-  let d = pick3(inRange);
-  if(d.length < 3){ d = d.concat(pick3([...new Set(DATA.games.who.map(q => q.answer))])); }
-  return shuffle([answer, ...d.slice(0,3)]).map(n => ({label:n, value:n}));
+  let d = pickN(inRange);
+  if(d.length < OPTS-1){ d = d.concat(pickN([...new Set(DATA.games.who.map(q => q.answer))])); }
+  return shuffle([answer, ...d.slice(0,OPTS-1)]).map(n => ({label:n, value:n}));
 }
 
 function startRound(){
@@ -252,7 +274,25 @@ $("again").onclick = startRound;
 $("to-home").onclick = () => show("home");
 $("home-link").onclick = () => show("home");
 let backTo = "home";
-$("about-link").onclick = () => { const cur = ["home","quiz","result"].find(v => !$("v-"+v).hidden); if(cur) backTo = cur; show("about"); };
+const curView = () => ["home","quiz","result","read"].find(v => !$("v-"+v).hidden);
+$("about-link").onclick = () => { const cur = curView(); if(cur) backTo = cur; show("about"); };
+$("read-list").innerHTML = DATA.cases.map(c => `<button data-n="${c.no}"><small>${c.no}</small>${esc(c.title)}</button>`).join("");
+let readNo = 1;
+function readIndex(){ $("read-index").hidden = false; $("read-one").hidden = true; show("read"); try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} }
+function openCase(n){
+  readNo = Math.min(48, Math.max(1, n));
+  $("read-body").innerHTML = srcHTML(readNo);
+  $("read-prev").disabled = readNo === 1; $("read-next").disabled = readNo === 48;
+  $("read-index").hidden = true; $("read-one").hidden = false; show("read");
+  try{ if(location.hash !== "#case-" + readNo) history.replaceState(null, "", "#case-" + readNo); }catch(e){}
+}
+$("read-link").onclick = readIndex;
+$("read-list").onclick = e => { const b = e.target.closest("button"); if(b) openCase(+b.dataset.n); };
+$("read-prev").onclick = () => openCase(readNo - 1);
+$("read-next").onclick = () => openCase(readNo + 1);
+$("read-toc").onclick = readIndex;
+function route(){ const m = /^#case-(\d{1,2})$/.exec(location.hash); if(m && +m[1] >= 1 && +m[1] <= 48) openCase(+m[1]); }
+window.addEventListener("hashchange", route);
 $("about-back").onclick = () => show(backTo);
 $("a-title").textContent = DATA.header.title;
 $("a-dist").textContent = DATA.header.distributor;
@@ -260,6 +300,7 @@ $("a-date").textContent = DATA.header.date;
 $("a-avail").textContent = DATA.header.availability;
 $("a-rare").textContent = DATA.rareChars;
 buildHome();
+route();
 </script>
 </body>
 </html>
