@@ -14,6 +14,7 @@ from segment import segments  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PART = {"case": ("本則", "本"), "comment": ("無門曰", "曰"), "verse": ("頌", "頌")}
+CN = {3: "三", 8: "八", 9: "九", 10: "十"}
 BASIS = {"原文": "可由原文本身確認", "外部": "一般佛學或禪宗史知識，須查證出處", "解讀": "有不同理解的說法，屬詮釋"}
 
 BRIEF = """## 一、給審查 AI 的任務說明
@@ -72,7 +73,7 @@ BRIEF = """## 一、給審查 AI 的任務說明
 
 位置代號：「1-本-2」＝第1則本則第2段；「1-曰-3」＝第1則無門曰第3段；「1-頌-1」＝第1則頌；「註 3」＝該則註釋第3條；「提示 2」＝該則讀法提示第2條。
 
-最後請給**整體評估**：三則的整體品質、撰稿風格是否適合繼續用在其餘 45 則、以及你最希望撰稿者改進的三件事。
+最後請給**整體評估**：{N}則的整體品質、撰稿風格是否適合繼續用在其餘 45 則、以及你最希望撰稿者改進的三件事。
 """
 
 USAGE = """## 委託人使用方式
@@ -111,7 +112,7 @@ def main():
 
     nos = sorted(int(k) for k in drafts["cases"])
     md = []
-    md.append(f"# 《無門關》白話解說 試做稿（第{'、'.join(map(str, nos))}則）— 審查用")
+    md.append(f"# 《無門關》白話解說 {drafts.get('title_kind', '試做稿')}（第{'、'.join(map(str, nos))}則）— 審查用")
     md.append("")
     md.append(f"稿本：{drafts['version']}｜撰稿：{drafts['author']}｜日期：{drafts['date']}｜"
               f"原文：{src['source']}，由程式取出（data/wumenguan.json，SHA-256 前 12 碼 {hashlib.sha256(src_bytes).hexdigest()[:12]}）")
@@ -120,7 +121,7 @@ def main():
         md.append(f"修訂說明：{drafts['_修訂']}")
         md.append("")
     md.append(USAGE)
-    md.append(BRIEF)
+    md.append(BRIEF.replace("{N}", CN.get(len(nos), str(len(nos)))))
     md.append("## 二、白話稿")
     md.append("")
     for no in nos:
