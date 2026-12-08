@@ -9,25 +9,33 @@
 <style>
 /*__FONTS__*/
 :root{
-  /* 綠色系：淡竹青底、松綠主色；答錯用柔和的赭紅以便分辨 */
-  --paper:#edf4ec; --card:#fbfdf9; --ink:#1f2d24; --soft:#5d7062; --line:#d2e2d2;
-  --accent:#2f7553; --accent-2:#e2efe3; --ok:#2e7d4c; --ok-bg:#dff0e3; --no:#b0573f; --no-bg:#f6e6df;
+  /* 配色取自古畫：絹本底色、墨色文字、青綠山水的石綠與石青、赭石、朱砂印 */
+  --paper:#ebe1ca; --paper-2:#e2d4b5; --card:#f7f1e3; --ink:#2a251f; --soft:#6d6150; --line:#d9ccb1;
+  --accent:#3c7563; --seal:#b23a2a;
+  --b1:#dbe7d8; --b1-ink:#2f5f4f; --b1-line:#b6ccb3;   /* 淡石綠 */
+  --b2:#efe0c6; --b2-ink:#7a4a24; --b2-line:#d8bf98;   /* 淡赭 */
+  --b3:#d9e4ea; --b3-ink:#2c5268; --b3-line:#b4c8d4;   /* 淡石青 */
+  --ok:#3c7563; --ok-bg:#dbe9dc; --no:#b23a2a; --no-bg:#f3dfd6;
   --serif:"Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Songti TC","PMingLiU","MingLiU-ExtB","MingLiU_HKSCS-ExtB","ZKRare",serif;
 }
 @media (prefers-color-scheme: dark){
-  :root{--paper:#142019;--card:#1b2a21;--ink:#e3eee4;--soft:#9db3a2;--line:#2c4034;
-    --accent:#7dc49c;--accent-2:#203a2b;--ok:#8fd6a8;--ok-bg:#1f3a2a;--no:#ec9f88;--no-bg:#3e2720}
+  :root{--paper:#1c1914;--paper-2:#24201a;--card:#262119;--ink:#ece3cf;--soft:#b4a78e;--line:#3e3628;
+    --accent:#8cc0a8;--seal:#e0806e;
+    --b1:#24352d;--b1-ink:#a9d3bf;--b1-line:#36503f;
+    --b2:#3a2c1e;--b2-ink:#e3c39a;--b2-line:#57422b;
+    --b3:#1f2e38;--b3-ink:#a9c8db;--b3-line:#33495a;
+    --ok:#95cdb0;--ok-bg:#213a2e;--no:#ef9a86;--no-bg:#3f2620}
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--paper) linear-gradient(180deg,var(--accent-2),var(--paper) 260px) no-repeat;color:var(--ink);font-family:var(--serif);line-height:1.7}
+html,body{margin:0;background:var(--paper) linear-gradient(180deg,var(--paper-2),var(--paper) 280px) no-repeat;color:var(--ink);font-family:var(--serif);line-height:1.7}
 button{font-family:inherit;color:inherit}
 .wrap{max-width:720px;margin:0 auto;padding:16px 16px 48px}
 nav{display:flex;gap:6px}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 header h1{font-size:1.25rem;margin:0;letter-spacing:.08em;cursor:pointer}
-header h1 span{color:var(--accent)}
+header h1 span{color:var(--seal)}
 .link{background:none;border:none;color:var(--soft);font-size:.95rem;cursor:pointer;padding:6px 4px;text-decoration:underline}
-.back{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.95rem;cursor:pointer;color:var(--accent)}
+.back{background:var(--b3);border:1.5px solid var(--b3-line);border-radius:999px;padding:6px 14px;font-size:.95rem;cursor:pointer;color:var(--b3-ink)}
 .stepper{display:flex;align-items:center;gap:10px;margin-top:8px}
 .stepper button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:1.3rem;cursor:pointer}
 .stepper output{min-width:3.2em;text-align:center;font-size:1.2rem;font-weight:700;color:var(--accent)}
@@ -45,15 +53,17 @@ header h1.locked{pointer-events:none}
 .ranges{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.95rem}
 .chip[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700}
-.primary{display:block;width:100%;margin-top:16px;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:14px;font-size:1.1rem;cursor:pointer;letter-spacing:.1em}
+.primary{display:block;width:100%;margin-top:16px;background:var(--b1);color:var(--b1-ink);border:1.5px solid var(--b1-line);border-radius:12px;padding:13px;font-size:1.1rem;cursor:pointer;letter-spacing:.1em;font-weight:700}
 .primary:disabled{opacity:.4;cursor:default}
-.secondary{background:none;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;font-size:1rem}
+.secondary{background:var(--b2);color:var(--b2-ink);border:1.5px solid var(--b2-line);border-radius:12px;padding:13px 14px;cursor:pointer;font-size:1.05rem;letter-spacing:.06em}
+.tertiary{background:var(--b3);color:var(--b3-ink);border:1.5px solid var(--b3-line);border-radius:12px;padding:13px 10px;cursor:pointer;font-size:1.05rem}
+.secondary:disabled,.tertiary:disabled{opacity:.45;cursor:default}
 .bar{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:.95rem}
 .prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 4px}
 .prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
 .ask{font-size:.95rem;color:var(--soft);margin:0 0 8px}
 .qtext{font-size:1.2rem;line-height:1.9;white-space:pre-wrap;word-break:break-all}
-.qtext .m{color:var(--accent);letter-spacing:.05em}
+.qtext .m{color:var(--seal);letter-spacing:.05em}
 .opts{display:grid;gap:10px;margin-top:14px}
 .opt{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:1.1rem;cursor:pointer}
 .opt:disabled{cursor:default}
@@ -61,8 +71,9 @@ header h1.locked{pointer-events:none}
 .opt.no{background:var(--no-bg);border-color:var(--no);color:var(--no)}
 .fb{margin-top:12px;font-weight:700}
 .fb.ok{color:var(--ok)} .fb.no{color:var(--no)}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.row .primary{margin-top:0;flex:1}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:12px}
+.row .primary{margin-top:0}
+#next.wait{visibility:hidden}
 details.src{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
 details.src summary{cursor:pointer;color:var(--soft)}
 .src h3{font-size:1rem;margin:12px 0 2px;color:var(--accent)}
@@ -77,7 +88,6 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-a
 .toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .toc button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font-size:1rem}
 .toc button small{color:var(--soft);margin-right:6px}
-#v-read .row .secondary{flex:1}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -113,7 +123,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-a
       <details class="src" id="q-src" hidden><summary>展開這一則原文</summary><div id="q-src-body"></div></details>
       <div class="row">
         <button class="secondary" id="quit">結束這回合</button>
-        <button class="primary" id="next" hidden>下一題</button>
+        <button class="primary wait" id="next">下一題</button>
       </div>
     </div>
   </section>
@@ -143,9 +153,9 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-a
     <div id="read-one" hidden>
       <div class="card src" id="read-body"></div>
       <div class="row">
-        <button class="secondary" id="read-prev">← 上一則</button>
+        <button class="tertiary" id="read-prev">← 上一則</button>
         <button class="secondary" id="read-toc">目錄</button>
-        <button class="secondary" id="read-next">下一則 →</button>
+        <button class="tertiary" id="read-next">下一則 →</button>
       </div>
     </div>
   </section>
@@ -276,7 +286,7 @@ function renderQ(){
   $("q-opts").innerHTML = q.options.map((o,k) => `<button class="opt" data-k="${k}">${esc(o.label)}</button>`).join("");
   $("q-fb").textContent = ""; $("q-fb").className = "fb";
   $("q-src").hidden = true; $("q-src").open = false;
-  $("next").hidden = true;
+  $("next").classList.add("wait"); round.answered = false;
 }
 
 function answer(k){
@@ -290,7 +300,7 @@ function answer(k){
   $("q-count").textContent = `${round.i+1} / ${round.qs.length}　得分 ${round.score}`;
   $("q-src-body").innerHTML = srcHTML(q.no); $("q-src").hidden = false;
   $("next").textContent = round.i === round.qs.length-1 ? "看結果" : "下一題";
-  $("next").hidden = false; $("next").focus();
+  $("next").classList.remove("wait"); round.answered = true; $("next").focus();
 }
 
 function finish(){
@@ -316,9 +326,9 @@ function finish(){
 
 $("start").onclick = startRound;
 $("q-opts").onclick = e => { const b = e.target.closest(".opt"); if(b && !b.disabled) answer(+b.dataset.k); };
-$("next").onclick = () => { round.i++; round.i < round.qs.length ? renderQ() : finish(); };
+$("next").onclick = () => { if(!round.answered) return; round.i++; round.i < round.qs.length ? renderQ() : finish(); };
 $("quit").onclick = () => {
-  const answered = round.i + ($("next").hidden ? 0 : 1);
+  const answered = round.i + (round.answered ? 1 : 0);
   if(!answered){ show("home"); return; }
   round.qs = round.qs.slice(0, answered); finish();
 };
