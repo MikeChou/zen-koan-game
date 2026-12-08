@@ -39,6 +39,12 @@ BRIEF = """## 一、給審查 AI 的任務說明
 - **E 可讀性**：一般讀者看不看得懂？有無過於文言、或過於口語而失真之處？
 - **F 遺漏**：有沒有一般讀者一定會卡住、卻沒有註釋的詞語？
 
+**查證能力聲明（必填）**：請在報告最前面說明，這次審查有沒有連網，或有沒有查閱辭書、CBETA 等資料庫。
+- 有：外部註釋逐條附上出處（書名、卷次或詞條、網址）。
+- 沒有：外部註釋請逐條標「未查證」，並另外寫「依你的知識是否正確」的判斷（正確／可疑／錯誤），可疑或錯誤的請說明理由。
+
+**罕見字**：原文中有少數 Unicode 擴充區的字，你的環境可能顯示成方框。每則後面附有「罕見字」表（Unicode 碼位與 CBETA 組字），請以該表為準，不要把方框當成缺字或錯字。
+
 **請不要**
 - 不要修改原文。若懷疑原文（CBETA 錄文）本身有誤，只要回報，不要改。
 - 不要整篇重寫；只回報問題並給出建議修改。
@@ -92,6 +98,15 @@ def main():
         if not ok:
             fails.append(msg)
 
+    # CBETA 原檔的罕見字說明：Unicode 碼位 → 組字
+    xml = (ROOT / "data" / "source" / "T48n2005.xml").read_text(encoding="utf-8")
+    GAIJI = {}
+    for m in re.finditer(r'<char xml:id="[^"]+">(.*?)</char>', xml, re.S):
+        comp = re.search(r"<localName>composition</localName>\s*<value>(.*?)</value>", m.group(1))
+        uni = re.search(r'<mapping type="unicode">(U\+[0-9A-F]+)</mapping>', m.group(1))
+        if comp and uni:
+            GAIJI[uni.group(1)] = comp.group(1)
+
     nos = sorted(int(k) for k in drafts["cases"])
     md = []
     md.append(f"# 《無門關》白話解說 試做稿（第{'、'.join(map(str, nos))}則）— 審查用")
@@ -99,6 +114,9 @@ def main():
     md.append(f"稿本：{drafts['version']}｜撰稿：{drafts['author']}｜日期：{drafts['date']}｜"
               f"原文：{src['source']}，由程式取出（data/wumenguan.json，SHA-256 前 12 碼 {hashlib.sha256(src_bytes).hexdigest()[:12]}）")
     md.append("")
+    if drafts.get("_修訂"):
+        md.append(f"修訂說明：{drafts['_修訂']}")
+        md.append("")
     md.append(USAGE)
     md.append(BRIEF)
     md.append("## 二、白話稿")
@@ -116,6 +134,17 @@ def main():
         md.append(">")
         md.append(f"> 頌：{c['verse']}")
         md.append("")
+        rare = sorted({ch for ch in full if ord(ch) > 0xFFFF}, key=full.index)
+        if rare:
+            md.append("**罕見字**（可能顯示為方框；資料取自 CBETA 原檔的字元說明）")
+            md.append("")
+            md.append("| 字 | Unicode | CBETA 組字 |")
+            md.append("|---|---|---|")
+            for ch in rare:
+                comp = GAIJI.get(f"U+{ord(ch):X}")
+                check(comp is not None, f"第{no}則罕見字 U+{ord(ch):X} 在 CBETA 原檔中找不到組字說明")
+                md.append(f"| {ch} | U+{ord(ch):X} | {comp or '（無）'} |")
+            md.append("")
         md.append("**逐段對照**")
         md.append("")
         md.append("| 位置 | 原文 | 白話 |")
