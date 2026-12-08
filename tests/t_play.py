@@ -21,7 +21,7 @@ def ok(cond, msg):
 
 
 LOGIC = """() => {
-  const errs = []; const byNo = Object.fromEntries(DATA.cases.map(c=>[c.no,c]));
+  count = 10; const errs = []; const byNo = Object.fromEntries(DATA.cases.map(c=>[c.no,c]));
   for (const g of ["locate","who","verse"]) for (let r=0; r<RANGES.length; r++) for (let t=0; t<60; t++) {
     pick = {game:g, range:r}; startRound();
     const [lo,hi] = RANGES[r];
@@ -70,6 +70,7 @@ with sync_playwright() as p:
             pg.click("#start")
             ok(pg.is_visible("#v-quiz"), f"{tag} {gname} 進入作答")
             ok(pg.locator(".opt").count() == 3, f"{tag} {gname} 三個選項")
+            ok(not pg.is_visible("#read-link") and not pg.is_visible("#about-link"), f"{tag} {gname} 答題時不顯示原文、關於")
             for i in range(10):
                 pg.click(".opt >> nth=0" if i % 2 else ".opt >> nth=1")
                 ok(pg.is_visible("#q-src"), f"{tag} {gname} 第{i+1}題可展開原文")
@@ -92,24 +93,45 @@ with sync_playwright() as p:
         ok("第40則" in pg.inner_text("#read-body") and pg.evaluate("location.hash") == "#case-40", f"{tag} 點選第40則並更新網址")
         pg.click("#read-next")
         ok("第41則" in pg.inner_text("#read-body"), f"{tag} 下一則")
-        pg.click("#read-back")
+        pg.click("#back")
         ok(pg.is_visible("#v-result") and pg.evaluate("location.hash") == "", f"{tag} 原文頁「返回」回到前一畫面並清除網址標記")
         pg.click("#read-link")
-        ok(pg.is_visible("#read-back"), f"{tag} 原文目錄有「返回」")
-        pg.click("#read-back")
+        ok(pg.is_visible("#back"), f"{tag} 原文目錄有「返回」")
+        bb = pg.locator("#back").bounding_box()
+        ok(bb["x"] + bb["width"] > min(w, 720 + (w - 720) / 2) - 40 and bb["y"] < 60, f"{tag} 返回鈕在右上方 {bb}")
+        pg.click("#back")
         pg2 = b.new_page(viewport={"width": w, "height": h})
         pg2.goto(page_path.as_uri() + "#case-40")
         ok(pg2.is_visible("#read-body") and "趯倒淨瓶" in pg2.inner_text("#read-body"), f"{tag} 網址 #case-40 直接開第40則")
         if shots:
             pg2.screenshot(path=str(shots / f"{tag}_case40.png"), full_page=True)
         pg2.close()
+        # 題數設定與音效開關
+        pg.click("#home-link")
+        pg.click('.game[data-g="verse"]'); pg.click('.chip[data-r="0"]')
+        for _ in range(5):
+            pg.click("#cnt-minus")
+        ok(pg.inner_text("#cnt") == "5", f"{tag} 題數可調為 5")
+        pg.click('.chip[data-r="2"]')
+        for _ in range(20):
+            pg.click("#cnt-plus") if pg.is_enabled("#cnt-plus") else None
+        ok(pg.inner_text("#cnt") == "16", f"{tag} 題數上限為範圍則數 16")
+        for _ in range(11):
+            pg.click("#cnt-minus")
+        pg.click("#start")
+        for i in range(5):
+            pg.click(".opt >> nth=0"); pg.click("#next")
+        ok(pg.inner_text("#r-score").endswith("/ 50"), f"{tag} 5 題回合滿分 50")
+        t0 = pg.inner_text("#snd"); pg.click("#snd"); t1 = pg.inner_text("#snd"); pg.click("#snd")
+        ok(t0 == "音效：開" and t1 == "音效：關" and pg.inner_text("#snd") == "音效：開", f"{tag} 音效開關")
+        pg.click("#to-home")
         # 關於頁
         pg.click("#about-link")
         about = pg.inner_text("#v-about")
         ok("T48n2005" in about and "non-commercial" in about and "CBETA" in about, f"{tag} 關於頁有來源與授權")
         if shots:
             pg.screenshot(path=str(shots / f"{tag}_about.png"), full_page=True)
-        pg.click("#about-back")
+        pg.click("#back")
         overflow = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth")
         ok(not overflow, f"{tag} 無橫向溢出")
         rare = pg.evaluate("""async () => { const chars = DATA.rareChars.split("、");

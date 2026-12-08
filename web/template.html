@@ -9,16 +9,17 @@
 <style>
 /*__FONTS__*/
 :root{
-  --paper:#f6f1e7; --card:#fffdf8; --ink:#2b2622; --soft:#6f655b; --line:#e2d8c8;
-  --accent:#a8432f; --ok:#3f7a52; --ok-bg:#e6f1e8; --no:#a8432f; --no-bg:#f7e6e1;
+  /* 綠色系：淡竹青底、松綠主色；答錯用柔和的赭紅以便分辨 */
+  --paper:#edf4ec; --card:#fbfdf9; --ink:#1f2d24; --soft:#5d7062; --line:#d2e2d2;
+  --accent:#2f7553; --accent-2:#e2efe3; --ok:#2e7d4c; --ok-bg:#dff0e3; --no:#b0573f; --no-bg:#f6e6df;
   --serif:"Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Songti TC","PMingLiU","MingLiU-ExtB","MingLiU_HKSCS-ExtB","ZKRare",serif;
 }
 @media (prefers-color-scheme: dark){
-  :root{--paper:#1f1c19;--card:#2a2622;--ink:#ece4d6;--soft:#b3a796;--line:#40392f;
-    --accent:#e08a6f;--ok:#8fcf9f;--ok-bg:#24372a;--no:#f0a08a;--no-bg:#43281f}
+  :root{--paper:#142019;--card:#1b2a21;--ink:#e3eee4;--soft:#9db3a2;--line:#2c4034;
+    --accent:#7dc49c;--accent-2:#203a2b;--ok:#8fd6a8;--ok-bg:#1f3a2a;--no:#ec9f88;--no-bg:#3e2720}
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.7}
+html,body{margin:0;background:var(--paper) linear-gradient(180deg,var(--accent-2),var(--paper) 260px) no-repeat;color:var(--ink);font-family:var(--serif);line-height:1.7}
 button{font-family:inherit;color:inherit}
 .wrap{max-width:720px;margin:0 auto;padding:16px 16px 48px}
 nav{display:flex;gap:6px}
@@ -26,6 +27,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;mar
 header h1{font-size:1.25rem;margin:0;letter-spacing:.08em;cursor:pointer}
 header h1 span{color:var(--accent)}
 .link{background:none;border:none;color:var(--soft);font-size:.95rem;cursor:pointer;padding:6px 4px;text-decoration:underline}
+.back{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.95rem;cursor:pointer;color:var(--accent)}
+.stepper{display:flex;align-items:center;gap:10px;margin-top:8px}
+.stepper button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:1.3rem;cursor:pointer}
+.stepper output{min-width:3.2em;text-align:center;font-size:1.2rem;font-weight:700;color:var(--accent)}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.setrow + .setrow{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+header h1.locked{pointer-events:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
 .lead{color:var(--soft);margin:4px 0 0}
 .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -77,18 +85,19 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-a
 <div class="wrap">
   <header>
     <h1 id="home-link" title="回首頁">禪學公案<span>·</span>無門關</h1>
-    <nav><button class="link" id="read-link">原文</button><button class="link" id="about-link">關於</button></nav>
+    <nav><button class="link" id="snd" aria-pressed="true">音效：開</button><button class="link" id="read-link">原文</button><button class="link" id="about-link">關於</button><button class="back" id="back" hidden>← 返回</button></nav>
   </header>
 
   <section id="v-home">
     <div class="card">
       <p style="margin:0">《無門關》四十八則，用三種小遊戲熟悉公案的出處、人物與頌。</p>
-      <p class="lead small">題目全部取自原文。每回合 10 題，三選一，每題 10 分。</p>
+      <p class="lead small">題目全部取自原文。三選一，每題 10 分，題數可自訂。</p>
     </div>
     <div class="games" id="games"></div>
     <div class="card">
-      <div>範圍</div>
-      <div class="ranges" id="ranges"></div>
+      <div class="setrow" style="display:block"><div>範圍</div><div class="ranges" id="ranges"></div></div>
+      <div class="setrow"><div>每回合題數<div class="small">可設 1 到所選範圍的則數</div></div>
+        <div class="stepper"><button id="cnt-minus" aria-label="減少題數">−</button><output id="cnt">10</output><button id="cnt-plus" aria-label="增加題數">＋</button></div></div>
     </div>
     <button class="primary" id="start" disabled>開始</button>
   </section>
@@ -126,7 +135,6 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-a
   </section>
 
   <section id="v-read" hidden>
-    <button class="secondary" id="read-back" style="margin-bottom:4px">← 返回</button>
     <div id="read-index">
       <div class="card"><p style="margin:0">《無門關》四十八則原文。點選標題閱讀。</p>
         <p class="lead small">也可以直接用網址指定，例如在網址後面加上 #case-40 就會打開第 40 則。</p></div>
@@ -154,7 +162,6 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-a
       <p class="small">例如第 40 則「何故𦗚？」：「𦗚」是罕見字，CBETA 註明其字形為「斬」在上、「耳」在下；後面的「？」是原文的問號。</p>
       <p class="small">罕見字（<span id="a-rare"></span>）以花園明朝（HanaMin）字型的極小子集顯示；該字型採 Hanazono Font License／SIL OFL-1.1 雙授權，本遊戲中的字族名改為 ZKRare。</p>
     </div>
-    <button class="secondary" id="about-back">返回</button>
   </section>
 </div>
 
@@ -166,7 +173,10 @@ const GAMES = {
   verse:  {name:"頌與本則配對", desc:"看一首頌，選出對應的公案", ask:"這首頌屬於哪一則？"}
 };
 const RANGES = [[1,48,"全部 48 則"],[1,16,"第 1–16 則"],[17,32,"第 17–32 則"],[33,48,"第 33–48 則"]];
-const ROUND = 10, OPTS = 3;
+const OPTS = 3;
+const store = { get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} } };
+let count = Math.max(1, Math.min(48, +store.get("zk-count", 10) || 10));
+let soundOn = store.get("zk-sound", "1") === "1";
 const byNo = Object.fromEntries(DATA.cases.map(c => [c.no, c]));
 const $ = id => document.getElementById(id);
 let pick = {game:null, range:0}, round = null;
@@ -176,6 +186,10 @@ function esc(s){ return s.replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":
 function withMask(s){ return esc(s).replace(/□+/g, m => `<span class="m">${m}</span>`); }
 function aliasGroup(name){ return DATA.aliases.find(g => g.includes(name)) || [name]; }
 function show(v){ for(const id of ["home","quiz","result","read","about"]) $("v-"+id).hidden = id !== v; window.scrollTo(0,0);
+  const sub = v === "read" || v === "about";
+  $("read-link").hidden = $("about-link").hidden = sub || v === "quiz";
+  $("snd").hidden = sub; $("back").hidden = !sub;
+  $("home-link").classList.toggle("locked", v === "quiz");
   if(v !== "read" && location.hash.startsWith("#case-")){ try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} } }
 
 function buildHome(){
@@ -186,8 +200,40 @@ function buildHome(){
   $("games").onclick = e => { const b = e.target.closest(".game"); if(!b) return;
     pick.game = b.dataset.g; document.querySelectorAll(".game").forEach(x => x.setAttribute("aria-pressed", x===b)); $("start").disabled = false; };
   $("ranges").onclick = e => { const b = e.target.closest(".chip"); if(!b) return;
-    pick.range = +b.dataset.r; document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x===b)); };
+    pick.range = +b.dataset.r; document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x===b)); setCount(count); };
+  $("cnt-minus").onclick = () => setCount(count - 1);
+  $("cnt-plus").onclick = () => setCount(count + 1);
+  setCount(count);
 }
+function rangeSize(){ const [lo,hi] = RANGES[pick.range]; return hi - lo + 1; }
+function setCount(n){
+  count = Math.max(1, Math.min(rangeSize(), n));
+  $("cnt").textContent = count;
+  $("cnt-minus").disabled = count <= 1; $("cnt-plus").disabled = count >= rangeSize();
+  store.set("zk-count", count);
+}
+
+// 音效：以 Web Audio 即時合成，不載入任何音檔
+let actx = null;
+function tone(freq, start, dur, type, vol, glideTo){
+  const t = actx.currentTime + start, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if(glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function sfx(kind){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === "suspended") actx.resume();
+    if(kind === "ok"){ tone(784, 0, .5, "sine", .16); tone(1175, .09, .7, "sine", .12); }      // 清亮的磬聲
+    else if(kind === "no"){ tone(220, 0, .35, "triangle", .14, 165); }                          // 低沉木魚
+    else if(kind === "end"){ [523, 659, 784, 1047].forEach((f,i) => tone(f, i*.14, .9, "sine", .11)); }
+  }catch(e){}
+}
+function renderSnd(){ $("snd").textContent = "音效：" + (soundOn ? "開" : "關"); $("snd").setAttribute("aria-pressed", soundOn); }
 
 function titleOptions(no, lo, hi){
   let pool = DATA.cases.filter(c => c.no>=lo && c.no<=hi && c.no!==no).map(c => c.no);
@@ -208,8 +254,8 @@ function startRound(){
   const g = pick.game;
   let items = DATA.games[g].filter(q => q.no>=lo && q.no<=hi);
   // 每則最多一題
-  const seen = new Set(); items = shuffle(items).filter(q => !seen.has(q.no) && seen.add(q.no)).slice(0, ROUND);
-  round = { game:g, lo, hi, i:0, score:0, wrong:[], qs: items.map(q => ({
+  const seen = new Set(); items = shuffle(items).filter(q => !seen.has(q.no) && seen.add(q.no)).slice(0, count);
+  round = { game:g, lo, hi, i:0, score:0, wrong:[], planned: items.length, qs: items.map(q => ({
     ...q, correct: g==="who" ? q.answer : q.no,
     options: g==="who" ? nameOptions(q.answer, lo, hi) : titleOptions(q.no, lo, hi) })) };
   $("q-game").textContent = GAMES[g].name + "｜" + RANGES[pick.range][2];
@@ -239,8 +285,8 @@ function answer(k){
   btns.forEach(b => b.disabled = true);
   const okIdx = q.options.findIndex(x => x.value === q.correct);
   btns[okIdx].classList.add("ok");
-  if(o.value === q.correct){ round.score += 10; $("q-fb").textContent = "答對了！+10"; $("q-fb").className = "fb ok"; }
-  else { btns[k].classList.add("no"); round.wrong.push({q, chose:o.label}); $("q-fb").textContent = "答錯了。正解：" + q.options[okIdx].label; $("q-fb").className = "fb no"; }
+  if(o.value === q.correct){ sfx("ok"); round.score += 10; $("q-fb").textContent = "答對了！+10"; $("q-fb").className = "fb ok"; }
+  else { sfx("no"); btns[k].classList.add("no"); round.wrong.push({q, chose:o.label}); $("q-fb").textContent = "答錯了。正解：" + q.options[okIdx].label; $("q-fb").className = "fb no"; }
   $("q-count").textContent = `${round.i+1} / ${round.qs.length}　得分 ${round.score}`;
   $("q-src-body").innerHTML = srcHTML(q.no); $("q-src").hidden = false;
   $("next").textContent = round.i === round.qs.length-1 ? "看結果" : "下一題";
@@ -253,9 +299,12 @@ function finish(){
   $("r-score").textContent = `${round.score} / ${total}`;
   const n = round.score/10;
   $("r-msg").textContent = n === round.qs.length ? "全部答對！" : `答對 ${n} 題，答錯 ${round.wrong.length} 題`;
-  try{ const key = `zk-best-${round.game}-${pick.range}`; const best = +(localStorage.getItem(key)||0);
-       if(round.score > best) localStorage.setItem(key, round.score);
-       $("r-msg").textContent += `　最佳 ${Math.max(best, round.score)}`; }catch(e){}
+  if(round.qs.length === round.planned){
+    const key = `zk-best-${round.game}-${pick.range}-${round.planned}`; const best = +store.get(key, 0);
+    if(round.score > best) store.set(key, round.score);
+    $("r-msg").textContent += `　此設定最佳 ${Math.max(best, round.score)}`;
+  }
+  sfx("end");
   $("r-review-card").hidden = !round.wrong.length;
   $("r-review").innerHTML = round.wrong.map(w => {
     const right = w.q.options.find(x => x.value === w.q.correct).label;
@@ -290,20 +339,22 @@ function openCase(n){
   try{ if(location.hash !== "#case-" + readNo) history.replaceState(null, "", "#case-" + readNo); }catch(e){}
 }
 $("read-link").onclick = () => { const cur = curView(); if(cur && cur !== "read") backTo = cur; readIndex(); };
-$("read-back").onclick = () => show(backTo === "read" ? "home" : backTo);
+$("back").onclick = () => show(backTo === "read" || backTo === "about" ? "home" : backTo);
+$("snd").onclick = () => { soundOn = !soundOn; store.set("zk-sound", soundOn ? "1" : "0"); renderSnd(); if(soundOn) sfx("ok"); };
 $("read-list").onclick = e => { const b = e.target.closest("button"); if(b) openCase(+b.dataset.n); };
 $("read-prev").onclick = () => openCase(readNo - 1);
 $("read-next").onclick = () => openCase(readNo + 1);
 $("read-toc").onclick = readIndex;
 function route(){ const m = /^#case-(\d{1,2})$/.exec(location.hash); if(m && +m[1] >= 1 && +m[1] <= 48) openCase(+m[1]); }
 window.addEventListener("hashchange", route);
-$("about-back").onclick = () => backTo === "read" ? (location.hash ? show("read") : readIndex()) : show(backTo);
 $("a-title").textContent = DATA.header.title;
 $("a-dist").textContent = DATA.header.distributor;
 $("a-date").textContent = DATA.header.date;
 $("a-avail").textContent = DATA.header.availability;
 $("a-rare").textContent = DATA.rareChars;
 buildHome();
+renderSnd();
+if(!/^#case-\d{1,2}$/.test(location.hash)) show("home");
 route();
 </script>
 </body>
