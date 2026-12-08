@@ -61,9 +61,13 @@ def trim_quotes(text):
 
 
 def mask_all(text, words):
-    for w in sorted(words, key=len, reverse=True):
-        text = text.replace(w, MASK * len(w))
-    return text
+    """把每個標題字樣出現處的所有字位都遮住。以字位標記，結果與集合順序無關（G4 修正重建不固定）。"""
+    hide = [False] * len(text)
+    for w in words:
+        for m in re.finditer(re.escape(w), text):
+            for i in range(m.start(), m.end()):
+                hide[i] = True
+    return "".join(MASK if h else ch for ch, h in zip(text, hide))
 
 
 def unmask_ok(masked, original):

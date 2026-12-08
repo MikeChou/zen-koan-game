@@ -107,6 +107,14 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-a
 .toc button{display:flex;align-items:center;gap:8px;text-align:left;background:linear-gradient(90deg,color-mix(in srgb,var(--s1) 10%,#fff),#fff 60%);border:1px solid var(--line);border-left:5px solid var(--s1);border-radius:12px;padding:9px 12px;font-family:var(--serif);font-size:1rem}
 .toc button:hover{border-color:var(--s1)}
 .toc button small{font-family:var(--sans);color:var(--muted);font-size:.8rem;min-width:1.4em;font-variant-numeric:tabular-nums}
+/* 古圖（G4，故宮 Open Data CC BY 4.0）：首頁三張達摩輪替，結果頁兩張唐寅輪替 */
+.art{margin:0 0 14px;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 0 var(--line)}
+.art img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:50% var(--py,50%);background:#EFE6D8}
+.art figcaption{font-size:.76rem;color:var(--muted);padding:6px 12px 7px;line-height:1.5}
+.art figcaption button{border:0;background:none;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:2px}
+#v-result .art img{aspect-ratio:16/9}
+.credits{margin:6px 0 0;padding-left:1.2em}
+.credits li{margin:2px 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -118,6 +126,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-a
   </header>
 
   <section id="v-home">
+    <figure class="art" id="home-art"><img alt="" width="1200" height="600" decoding="async"><figcaption></figcaption></figure>
     <div class="card">
       <p class="intro">《無門關》四十八則，用三種小遊戲熟悉公案的出處、人物與頌。</p>
       <p class="small" style="margin:6px 0 0">題目全部取自原文。三選一，每題 10 分，題數可自訂。</p>
@@ -148,6 +157,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-a
   </section>
 
   <section id="v-result" hidden>
+    <figure class="art" id="result-art"><img alt="" width="1200" height="600" decoding="async"><figcaption></figcaption></figure>
     <div class="card center">
       <div id="r-game" class="small"></div>
       <div class="score" id="r-score"></div>
@@ -190,12 +200,33 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;word-break:break-a
       <p class="small">CBETA 線上閱讀：cbetaonline.dila.edu.tw</p>
       <p class="small">例如第 40 則「何故𦗚？」：「𦗚」是罕見字，CBETA 註明其字形為「斬」在上、「耳」在下；後面的「？」是原文的問號。</p>
       <p class="small">罕見字（<span id="a-rare"></span>）以花園明朝（HanaMin）字型的極小子集顯示；該字型採 Hanazono Font License／SIL OFL-1.1 雙授權，本遊戲中的字族名改為 ZKRare。</p>
+      <h3 style="font-size:1rem;margin-bottom:0">圖片來源</h3>
+      <p class="small" style="margin-bottom:0">首頁與結果頁的古畫取自國立故宮博物院 Open Data，依 CC BY 4.0 使用；網頁上為裁切後的局部。</p>
+      <ul class="small credits" id="a-art"></ul>
     </div>
   </section>
 </div>
 
 <script>
 const DATA = /*__DATA__*/null;
+// 古圖出處（文字依故宮要求的標註格式，G4 使用者提供）
+const NPM = "國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw";
+const ART = {
+  home: [
+    {src:"img/ding-damo.webp",  py:"18%", short:"明 丁雲鵬〈畫達摩〉軸（局部）", credit:"明丁雲鵬畫達摩　軸"},
+    {src:"img/yao-damo.webp",   py:"40%", short:"清 姚文瀚〈畫達摩像〉軸（局部）", credit:"清姚文瀚畫達摩像　軸"},
+    {src:"img/wu-songyin.webp", py:"62%", short:"民國 吳徵〈松蔭達摩〉單片（局部）", credit:"民國吳徵松蔭達摩　單片"},
+  ],
+  result: [
+    {src:"img/tang-qidu.webp",  py:"55%", short:"明 唐寅〈畫山水人物〉冊・山間騎犢", credit:"明唐寅畫山水人物　冊　山間騎犢"},
+    {src:"img/tang-guiyu.webp", py:"55%", short:"明 唐寅〈畫山水人物〉冊・簑笠歸漁", credit:"明唐寅畫山水人物　冊　簑笠歸漁"},
+  ],
+};
+function setArt(id, list){
+  const a = list[Math.floor(Math.random() * list.length)], f = $(id), img = f.querySelector("img");
+  img.src = a.src; img.style.setProperty("--py", a.py); img.alt = a.short;
+  f.querySelector("figcaption").innerHTML = `${esc(a.short)}．國立故宮博物院 CC BY 4.0（<button type="button" class="to-about">出處</button>）`;
+}
 const GAMES = {
   locate: {name:"公案定位", desc:"看一句原文，選出是哪一則", ask:"這句出自哪一則？"},
   who:    {name:"禪師是誰", desc:"看原文，選出被遮住的人物", ask:"「□」處是誰？"},
@@ -342,6 +373,7 @@ function finish(){
     return `<li><div class="qtext" style="font-size:1.05rem">${withMask(w.q.text)}</div>
       <div class="small">你選：${esc(w.chose)}　正解：<b style="color:var(--hit)">${esc(right)}</b></div>
       <details class="src"><summary>展開原文</summary>${srcHTML(w.q.no)}</details></li>`; }).join("");
+  setArt("result-art", ART.result);
   show("result");
 }
 
@@ -383,8 +415,11 @@ $("a-dist").textContent = DATA.header.distributor;
 $("a-date").textContent = DATA.header.date;
 $("a-avail").textContent = DATA.header.availability;
 $("a-rare").textContent = DATA.rareChars;
+$("a-art").innerHTML = [...ART.home, ...ART.result].map(a => `<li>${esc(a.credit)}。${esc(NPM)}</li>`).join("");
+document.addEventListener("click", e => { if(e.target.closest(".to-about")) $("about-link").click(); });
 // 預先載入罕見字字型，避免第一次出現時短暫顯示方框
 try{ DATA.rareChars.split("、").forEach(ch => document.fonts.load("20px ZKRare", ch)); }catch(e){}
+setArt("home-art", ART.home);
 buildHome();
 renderSnd();
 if(!/^#case-\d{1,2}$/.test(location.hash)) show("home");
