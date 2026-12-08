@@ -115,6 +115,14 @@ body.art #bg{opacity:1}
 .wrap{position:relative}
 .credit{font-size:.76rem;color:var(--muted);text-align:center;margin:18px 0 0;line-height:1.6}
 .credit button{border:0;background:none;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:2px}
+/* 首頁、結果頁上的卡片與按鈕改為半透明，讓背景古畫透出（D-031）；略加模糊以保文字清楚。不支援模糊的瀏覽器提高不透明度 */
+body.art .card{background:rgba(255,255,255,.55);border-color:rgba(232,214,196,.75);box-shadow:0 6px 20px rgba(120,70,20,.06);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body.art .game{background:linear-gradient(160deg,color-mix(in srgb,var(--gc) 16%,rgba(255,255,255,.5)),rgba(255,255,255,.45) 70%);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body.art .game[aria-pressed=true]{background:color-mix(in srgb,var(--gc) 26%,rgba(255,255,255,.55))}
+body.art .stepper button,body.art .soft-btn{background:rgba(255,255,255,.6)}
+body.art .ranges{background:rgba(255,255,255,.3);border-color:rgba(232,214,196,.75)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body.art .card{background:rgba(255,255,255,.8)}body.art .game{background:rgba(255,255,255,.75)}}
+.cut{color:var(--muted);letter-spacing:.05em}
 .credits{margin:6px 0 0;padding-left:1.2em}
 .credits li{margin:2px 0}
 [hidden]{display:none!important}
@@ -258,6 +266,8 @@ let pick = {game:null, range:0}, round = null;
 function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 function esc(s){ return s.replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])); }
 function withMask(s){ return esc(s).replace(/□+/g, m => `<span class="m">${m}</span>`); }
+// 「禪師是誰」長題只取本則開頭幾句（D-030），以「……」標示後面省略；作答後可展開全文
+function qHTML(q){ return withMask(q.text) + (q.cut ? `<span class="cut" title="後文省略，作答後可展開原文">……</span>` : ""); }
 function aliasGroup(name){ return DATA.aliases.find(g => g.includes(name)) || [name]; }
 function show(v){ for(const id of ["home","quiz","result","read","about"]) $("v-"+id).hidden = id !== v; window.scrollTo(0,0);
   document.body.classList.toggle("art", v === "home" || v === "result");
@@ -348,7 +358,7 @@ function renderQ(){
   $("q-count").textContent = `第 ${round.i+1} / ${round.qs.length} 題　${round.score} 分`;
   $("q-prog").style.width = (round.i / round.qs.length * 100) + "%";
   $("q-ask").textContent = GAMES[round.game].ask + (q.masked ? "（□ 是遮住的標題字，以免直接看出答案）" : "");
-  $("q-text").innerHTML = withMask(q.text);
+  $("q-text").innerHTML = qHTML(q);
   $("q-opts").innerHTML = q.options.map((o,k) => `<button class="opt" data-k="${k}"><i>${"ABC"[k]}</i><span>${esc(o.label)}</span></button>`).join("");
   $("q-fb").textContent = ""; $("q-fb").className = "fb";
   $("q-src").hidden = true; $("q-src").open = false;
@@ -385,7 +395,7 @@ function finish(){
   $("r-review-card").hidden = !round.wrong.length;
   $("r-review").innerHTML = round.wrong.map(w => {
     const right = w.q.options.find(x => x.value === w.q.correct).label;
-    return `<li><div class="qtext" style="font-size:1.05rem">${withMask(w.q.text)}</div>
+    return `<li><div class="qtext" style="font-size:1.05rem">${qHTML(w.q)}</div>
       <div class="small">你選：${esc(w.chose)}　正解：<b style="color:var(--hit)">${esc(right)}</b></div>
       <details class="src"><summary>展開原文</summary>${srcHTML(w.q.no)}</details></li>`; }).join("");
   pickArt();

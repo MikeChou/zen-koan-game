@@ -35,7 +35,8 @@ LOGIC = """() => {
       if (g === "who") {
         for (const grp of DATA.aliases) if (vals.filter(v=>grp.includes(v)).length > 1) errs.push(`who: 同人同題 ${vals}`);
         const c = byNo[q.no].case;
-        if (!c.startsWith(q.correct) || q.text.slice(q.correct.length) !== c.slice(q.correct.length)) errs.push(`who ${q.no}: 正解與原文不符`);
+        const rest = q.text.slice(q.correct.length);  // 長題只取開頭幾句（D-030）：須為原文開頭；未截斷時須等於全文
+        if (!c.startsWith(q.correct) || !c.slice(q.correct.length).startsWith(rest) || (!q.cut && q.correct.length + rest.length !== c.length) || q.text.length > 80) errs.push(`who ${q.no}: 正解與原文不符`);
       } else {
         const src = g === "verse" ? byNo[q.no].verse : byNo[q.no].case;
         if (g === "verse" && q.text !== src) errs.push(`verse ${q.no}: 頌與原文不符`);

@@ -50,6 +50,27 @@ with sync_playwright() as p:
                 pg.click("#read-link"); pg.wait_for_timeout(450); check(not bg_on(pg), f"{w} 原文頁不應有背景")
             pg.close()
         check(len(seen) >= 2, f"{w} 背景未輪替：{seen}")
+    # 「禪師是誰」長題截取（D-030）：題目 ≤ 80 字，截斷題顯示「……」，全文可在作答後展開
+    pg = b.new_page(viewport={"width": 390, "height": 844}); pg.goto(URL)
+    who = pg.evaluate("DATA.games.who")
+    check(max(len(q["text"]) for q in who) <= 80, "禪師題仍有超過 80 字")
+    check(sum(q["cut"] for q in who) >= 1, "沒有截斷題")
+    pg.click(".game[data-g=who]"); pg.evaluate("setCount(48)"); pg.click("#start")
+    shown = cut_seen = 0
+    for _ in range(48):
+        q = pg.evaluate("round.qs[round.i]")
+        if q["cut"]:
+            cut_seen += 1
+            check(pg.inner_text("#q-text").endswith("……"), f"第{q['no']}則截斷題未顯示……")
+            pg.click("#q-opts button >> nth=0"); pg.locator("#q-src summary").click()
+            full = pg.evaluate(f"byNo[{q['no']}].case")
+            check(full in pg.inner_text("#q-src-body").replace("\n", ""), f"第{q['no']}則展開原文不是全文")
+        else:
+            check(not pg.inner_text("#q-text").endswith("……"), f"第{q['no']}則未截斷卻顯示……")
+            pg.click("#q-opts button >> nth=0")
+        pg.click("#next"); shown += 1
+    check(cut_seen == sum(q["cut"] for q in who), f"截斷題出現數不符 {cut_seen}")
+    pg.close()
     # 轉向：直式 → 橫式應換成橫幅畫
     pg = b.new_page(viewport={"width": 390, "height": 844}); pg.goto(URL); pg.wait_for_timeout(300)
     pg.set_viewport_size({"width": 1000, "height": 600}); pg.wait_for_timeout(300)

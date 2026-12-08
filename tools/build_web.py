@@ -60,6 +60,24 @@ def trim_quotes(text):
     return text
 
 
+WHO_LIMIT = 80  # 「禪師是誰」題目長度上限（D-030）
+
+
+def who_prefix(case):
+    """取本則開頭到某個句末（。？！及其後的收引號）為止、引號成對的前段：
+    取不超過 WHO_LIMIT 的最長者；都超過則取最短者。回傳（前段, 是否截斷）。只截不改，前段為原文開頭子字串。"""
+    ends = []
+    for m in re.finditer(r"[。？！][」』]*", case):
+        e = m.end()
+        if balanced(case[:e]):
+            ends.append(e)
+    if not ends or ends[-1] != len(case):
+        ends.append(len(case))
+    ok = [e for e in ends if e <= WHO_LIMIT]
+    e = max(ok) if ok else min(ends)
+    return case[:e], e < len(case)
+
+
 def mask_all(text, words):
     """把每個標題字樣出現處的所有字位都遮住。以字位標記，結果與集合順序無關（G4 修正重建不固定）。"""
     hide = [False] * len(text)
@@ -113,10 +131,12 @@ def main():
         ms = masters[no]
         name = ms["name"]
         check(case.startswith(name), f"禪師{no}：名字不在本則開頭")
-        q = MASK * len(name) + case[len(name):]
-        check(unmask_ok(q, case), f"禪師{no}：遮字後與原文不符")
+        head, cut = who_prefix(case)
+        check(case.startswith(head) and len(head) > len(name), f"禪師{no}：截取前段不是原文開頭")
+        q = MASK * len(name) + head[len(name):]
+        check(unmask_ok(q, head), f"禪師{no}：遮字後與原文不符")
         check(balanced(q), f"禪師{no}：引號不成對")
-        who.append({"no": no, "text": q, "answer": name})
+        who.append({"no": no, "text": q, "answer": name, "cut": cut})
         # 頌與本則配對
         check(bool(c["verse"]), f"頌{no}：缺頌")
         check(balanced(c["verse"]), f"頌{no}：引號不成對")
