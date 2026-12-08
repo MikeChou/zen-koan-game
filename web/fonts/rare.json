@@ -1,0 +1,33 @@
+{
+ "family": "ZKRare",
+ "source": "HanaMinA／HanaMinB（@vp-tw/cjk-web-fonts-hanamin 0.0.1）",
+ "license": "Hanazono Font License / SIL OFL-1.1",
+ "files": [
+  {
+   "file": "rare-1.woff2",
+   "chars": "啣",
+   "unicode_range": "U+2F844"
+  },
+  {
+   "file": "rare-2.woff2",
+   "chars": "𢬵",
+   "unicode_range": "U+22B35"
+  },
+  {
+   "file": "rare-3.woff2",
+   "chars": "𣔻",
+   "unicode_range": "U+2353B"
+  },
+  {
+   "file": "rare-4.woff2",
+   "chars": "𦗚",
+   "unicode_range": "U+265DA"
+  },
+  {
+   "file": "rare-5.woff2",
+   "chars": "𨁝",
+   "unicode_range": "U+2805D"
+  }
+ ],
+ "missing": []
+}

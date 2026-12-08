@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""瀏覽器測試：三種遊戲 × 手機 390px／桌面 1200px，完整玩一回合；並大量檢查出題邏輯。
+
+用法：python3 tests/t_play.py web/index.html [截圖資料夾]
+"""
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+page_path = Path(sys.argv[1]).resolve()
+shots = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+if shots:
+    shots.mkdir(parents=True, exist_ok=True)
+results, fails = [], []
+
+
+def ok(cond, msg):
+    results.append(msg)
+    if not cond:
+        fails.append(msg)
+
+
+LOGIC = """() => {
+  const errs = []; const byNo = Object.fromEntries(DATA.cases.map(c=>[c.no,c]));
+  for (const g of ["locate","who","verse"]) for (let r=0; r<RANGES.length; r++) for (let t=0; t<60; t++) {
+    pick = {game:g, range:r}; startRound();
+    const [lo,hi] = RANGES[r];
+    if (round.qs.length !== 10) errs.push(`${g}/${r}: 題數 ${round.qs.length}`);
+    if (new Set(round.qs.map(q=>q.no)).size !== round.qs.length) errs.push(`${g}/${r}: 同一則出現兩次`);
+    for (const q of round.qs) {
+      if (q.no < lo || q.no > hi) errs.push(`${g}/${r}: 超出範圍 ${q.no}`);
+      const vals = q.options.map(o=>o.value);
+      if (vals.length !== 4 || new Set(vals).size !== 4) errs.push(`${g}: 選項不是四個不同值`);
+      if (vals.filter(v=>v===q.correct).length !== 1) errs.push(`${g}: 正解不在選項中`);
+      if (g === "who") {
+        for (const grp of DATA.aliases) if (vals.filter(v=>grp.includes(v)).length > 1) errs.push(`who: 同人同題 ${vals}`);
+        const c = byNo[q.no].case;
+        if (!c.startsWith(q.correct) || q.text.slice(q.correct.length) !== c.slice(q.correct.length)) errs.push(`who ${q.no}: 正解與原文不符`);
+      } else {
+        const src = g === "verse" ? byNo[q.no].verse : byNo[q.no].case;
+        if (g === "verse" && q.text !== src) errs.push(`verse ${q.no}: 頌與原文不符`);
+        if (g === "locate" && !q.masked && !src.includes(q.text)) errs.push(`locate ${q.no}: 句子不在本則`);
+      }
+    }
+  }
+  show("home"); return errs;
+}"""
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for w, h, tag in [(390, 844, "手機390"), (1200, 900, "桌面1200")]:
+        pg = b.new_page(viewport={"width": w, "height": h})
+        errors = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        pg.on("console", lambda m: m.type == "error" and errors.append(m.text))
+        pg.goto(page_path.as_uri())
+        ok(pg.title() == "禪學公案遊戲｜無門關", f"{tag} 標題")
+        ok(pg.locator('meta[name="robots"][content="noindex"]').count() == 1, f"{tag} noindex")
+        ok(pg.is_disabled("#start"), f"{tag} 未選遊戲時不能開始")
+        for g, gname in [("locate", "公案定位"), ("who", "禪師是誰"), ("verse", "頌與本則配對")]:
+            pg.click("#home-link")
+            pg.click(f'.game[data-g="{g}"]')
+            pg.click('.chip[data-r="1"]')
+            pg.click("#start")
+            ok(pg.is_visible("#v-quiz"), f"{tag} {gname} 進入作答")
+            for i in range(10):
+                pg.click(".opt >> nth=0" if i % 2 else ".opt >> nth=1")
+                ok(pg.is_visible("#q-src"), f"{tag} {gname} 第{i+1}題可展開原文")
+                if i == 0 and shots:
+                    pg.click("#q-src summary")
+                    pg.screenshot(path=str(shots / f"{tag}_{g}_q1.png"), full_page=True)
+                pg.click("#next")
+            ok(pg.is_visible("#v-result"), f"{tag} {gname} 顯示結果")
+            score = pg.inner_text("#r-score")
+            ok(score.endswith("/ 100"), f"{tag} {gname} 滿分 100（{score}）")
+            if shots and g == "who":
+                pg.screenshot(path=str(shots / f"{tag}_result.png"), full_page=True)
+        # 中途結束
+        pg.click("#again"); pg.click(".opt >> nth=0"); pg.click("#quit")
+        ok(pg.inner_text("#r-score") == pg.inner_text("#r-score") and pg.inner_text("#r-score").endswith("/ 10"), f"{tag} 中途結束只計已答題")
+        # 關於頁
+        pg.click("#about-link")
+        about = pg.inner_text("#v-about")
+        ok("T48n2005" in about and "non-commercial" in about and "CBETA" in about, f"{tag} 關於頁有來源與授權")
+        if shots:
+            pg.screenshot(path=str(shots / f"{tag}_about.png"), full_page=True)
+        pg.click("#about-back")
+        overflow = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth")
+        ok(not overflow, f"{tag} 無橫向溢出")
+        rare = pg.evaluate("""async () => { const chars = DATA.rareChars.split("、");
+            await Promise.all(chars.map(ch => document.fonts.load('20px ZKRare', ch)));
+            return chars.filter(ch => !document.fonts.check('20px ZKRare', ch)); }""")
+        ok(not rare and pg.evaluate("[...document.fonts].filter(f=>f.family.includes('ZKRare')&&f.status==='loaded').length") == 5,
+           f"{tag} 罕見字字型 5 個子集已載入 {rare}")
+        if w == 390:
+            errs = pg.evaluate(LOGIC)
+            ok(not errs, f"出題邏輯 3 遊戲 × 4 範圍 × 60 回合（{len(errs)} 項錯誤：{errs[:3]}）")
+        ok(not errors, f"{tag} 無 JS 錯誤 {errors[:2]}")
+        pg.close()
+    b.close()
+
+print(f"t_play: {len(results) - len(fails)}/{len(results)} 通過")
+for f in fails:
+    print("  失敗：", f)
+sys.exit(1 if fails else 0)

@@ -16,4 +16,9 @@ CBETA 授權：Available for non-commercial use when distributed with this heade
 python3 -I tools/extract_wumenguan.py data/source/T48n2005.xml data/wumenguan.json
 python3 -I tools/build_masters.py data/wumenguan.json data/masters_wumenguan.json
 python3 -I tools/verify.py data/wumenguan.json data/masters_wumenguan.json data/aliases_wumenguan.json
+python3 -I tools/build_web.py          # 產生 web/index.html（單一檔案，資料與罕見字字型內嵌）
+python3 tests/t_play.py web/index.html # 瀏覽器測試
 ```
+
+罕見字字型（web/fonts/）：`tools/build_rare_font.py` 從花園明朝（npm 套件 @vp-tw/cjk-web-fonts-hanamin）
+取出原文用到的 BMP 外漢字；Hanazono Font License／SIL OFL-1.1，見 web/fonts/LICENSE-HanaMin.txt。

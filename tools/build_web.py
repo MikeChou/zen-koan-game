@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""產生題庫並內嵌到網頁：web/template.html → web/index.html
+
+所有題目文字都是原文子字串（或原文加「□」遮字），每題都在此核對。
+用法：python3 -I tools/build_web.py
+"""
+import base64
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MASK = "□"
+
+
+def load(name):
+    return json.loads((ROOT / "data" / name).read_text(encoding="utf-8"))
+
+
+def bigrams(title):
+    return {title[i:i + 2] for i in range(len(title) - 1)}
+
+
+def sentences(text):
+    return [m.group(0) for m in re.finditer(r"[^。？！]+[。？！]」?", text)]
+
+
+def mask_all(text, words):
+    for w in sorted(words, key=len, reverse=True):
+        text = text.replace(w, MASK * len(w))
+    return text
+
+
+def unmask_ok(masked, original):
+    """遮字後的文字，除「□」位置外必須與原文逐字相同。"""
+    return len(masked) == len(original) and all(
+        a == b or a == MASK for a, b in zip(masked, original))
+
+
+def main():
+    cases = load("wumenguan.json")
+    masters = {m["no"]: m for m in load("masters_wumenguan.json")["items"]}
+    aliases = load("aliases_wumenguan.json")
+    checks, fails = 0, []
+
+    def check(ok, msg):
+        nonlocal checks
+        checks += 1
+        if not ok:
+            fails.append(msg)
+
+    locate, who, verse = [], [], []
+    for c in cases["cases"]:
+        no, title, case = c["no"], c["title"], c["case"]
+        bg = bigrams(title)
+        # 公案定位：本則中不含標題字樣的句子（D-008）；沒有時改用本則遮標題字（D-014，待確認）
+        good = [s for s in sentences(case) if 8 <= len(s) <= 45 and not any(b in s for b in bg)]
+        if good:
+            for s in good:
+                check(s in case, f"定位{no}：句子不在本則中")
+                locate.append({"no": no, "text": s, "masked": False})
+        else:
+            m = mask_all(case, bg)
+            check(unmask_ok(m, case), f"定位{no}：遮字後與原文不符")
+            check(not any(b in m for b in bg), f"定位{no}：仍含標題字樣")
+            locate.append({"no": no, "text": m, "masked": True})
+        # 禪師是誰：遮住開頭人物名（D-012）
+        ms = masters[no]
+        name = ms["name"]
+        check(case.startswith(name), f"禪師{no}：名字不在本則開頭")
+        q = MASK * len(name) + case[len(name):]
+        check(unmask_ok(q, case), f"禪師{no}：遮字後與原文不符")
+        who.append({"no": no, "text": q, "answer": name})
+        # 頌與本則配對
+        check(bool(c["verse"]), f"頌{no}：缺頌")
+        verse.append({"no": no, "text": c["verse"]})
+
+    check(len({q["no"] for q in locate}) == 48, "公案定位未涵蓋 48 則")
+    check(len(who) == 48 and len(verse) == 48, "禪師或頌題數不是 48")
+
+    src = (ROOT / "data" / "source" / "T48n2005.xml").read_text(encoding="utf-8")
+    header = {
+        "title": re.search(r'<title level="m" xml:lang="zh-Hant">([^<]+)', src).group(1),
+        "distributor": re.search(r"<distributor>\s*<name>([^<]+)", src).group(1),
+        "availability": re.search(r"<availability>\s*<p>([^<]+)", src).group(1),
+        "date": re.search(r"</availability>\s*<date>([^<]+)", src).group(1),
+    }
+    payload = {
+        "book": "無門關",
+        "source": cases["source"],
+        "header": header,
+        "cases": [{k: c[k] for k in ("no", "title", "case", "comment", "verse")} for c in cases["cases"]],
+        "aliases": [g["names"] for g in aliases["groups"]],
+        "games": {"locate": locate, "who": who, "verse": verse},
+    }
+    rare = json.loads((ROOT / "web" / "fonts" / "rare.json").read_text(encoding="utf-8"))
+    used = {ch for c in cases["cases"] for k in ("title", "case", "comment", "verse") for ch in c[k] if ord(ch) > 0xFFFF}
+    covered = set("".join(f["chars"] for f in rare["files"]))
+    check(used <= covered, f"罕見字字型缺字：{sorted(used - covered)}")
+    css = "".join(
+        "@font-face{font-family:%s;src:url(data:font/woff2;base64,%s) format('woff2');unicode-range:%s;font-display:swap}\n"
+        % (rare["family"], base64.b64encode((ROOT / "web" / "fonts" / f["file"]).read_bytes()).decode(), f["unicode_range"])
+        for f in rare["files"])
+    payload["rareChars"] = "、".join(sorted(covered))
+    tpl = (ROOT / "web" / "template.html").read_text(encoding="utf-8")
+    check(tpl.count("/*__FONTS__*/") == 1, "模板中字型標記不是剛好一個")
+    tpl = tpl.replace("/*__FONTS__*/", css)
+    marker = "/*__DATA__*/null"
+    check(tpl.count(marker) == 1, "模板中資料標記不是剛好一個")
+    out = tpl.replace(marker, json.dumps(payload, ensure_ascii=False))
+    (ROOT / "web" / "index.html").write_text(out, encoding="utf-8")
+
+    print(f"build_web: {checks - len(fails)}/{checks} 通過；"
+          f"定位 {len(locate)} 題（遮字 {sum(q['masked'] for q in locate)}）、禪師 {len(who)}、頌 {len(verse)}")
+    for f in fails:
+        print("  失敗：", f)
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
