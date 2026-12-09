@@ -107,6 +107,7 @@ def main():
             fails.append(msg)
 
     locate, who, verse = [], [], []
+    byno = {c["no"]: c for c in cases["cases"]}
     for c in cases["cases"]:
         no, title, case = c["no"], c["title"], c["case"]
         bg = bigrams(title)
@@ -164,8 +165,84 @@ def main():
         "aliases": [g["names"] for g in aliases["groups"]],
         "games": {"locate": locate, "who": who, "verse": verse},
     }
+    # ---------- 白話（D-040，規格 v1.7）：從合併稿取出，不改寫；句段以 tools/segment.py 切原文，依段序對應 ----------
+    sys.path.insert(0, str(ROOT / "tools"))
+    from segment import segments
+    bh_src = load("baihua/baihua_wumenguan_final.json")
+    check(bh_src.get("selfcheck") is True, "白話合併稿 selfcheck 不是 true")
+    check(len(bh_src["cases"]) == 48, "白話合併稿不是 48 則")
+    PARTS = ("case", "comment", "verse")
+    u16 = lambda t: len(t.encode("utf-16-le")) // 2   # 網頁以 JavaScript 字串（UTF-16）切段，罕見字佔兩個單位
+    baihua, segtext = {}, {}
+    for c in cases["cases"]:
+        no = c["no"]
+        b = bh_src["cases"].get(str(no))
+        check(b is not None, f"白話{no}：缺")
+        if b is None:
+            continue
+        segs = {p: segments(c[p]) for p in PARTS}
+        segtext[no] = segs
+        for p in PARTS:
+            check(len(segs[p]) == len(b[p]), f"白話{no}：{p} 段數 {len(b[p])} ≠ 原文句段 {len(segs[p])}")
+            check(all(isinstance(s, str) and s.strip() for s in b[p]), f"白話{no}：{p} 有空白段")
+        check(len(b["hints"]) >= 1, f"白話{no}：缺讀法提示")
+        notes = []
+        for n in b["notes"]:
+            t = n["term"]
+            # 註釋放在該詞第一次出現的句段（Q32＝A）
+            at = next(([p, i] for p in PARTS for i, s in enumerate(segs[p]) if t in s), None)
+            check(at is not None, f"白話{no}：註釋詞語「{t}」不在任何單一句段中")
+            check(n["basis"] in ("原文", "外部", "解讀"), f"白話{no}：註釋「{t}」依據不明")
+            item = {"t": t, "n": n["note"], "at": at}
+            if n["basis"] == "解讀":
+                item["x"] = 1
+            if str(n.get("verify", {}).get("status", "")).startswith("？"):
+                item["q"] = 1   # 待考（查證欄本身不放進網頁，規格 v1.7）
+            notes.append(item)
+        baihua[no] = {**{p: b[p] for p in PARTS}, "seg": {p: [u16(s) for s in segs[p]] for p in PARTS},
+                      "hints": b["hints"], "notes": notes}
+
+    def note_ids(no, part, idx):
+        texts = [segtext[no][part][i] for i in idx]
+        return [k for k, n in enumerate(baihua[no]["notes"]) if any(n["t"] in s for s in texts)]
+
+    def seg_span(no, part, start, end):
+        out, p = [], 0
+        for i, s in enumerate(segtext[no][part]):
+            if p < end and p + len(s) > start:
+                out.append(i)
+            p += len(s)
+        return out
+
+    # 每題對應的句段（規格 v1.7 §6.5）
+    for q in locate:
+        no, case = q["no"], byno[q["no"]]["case"]
+        if q["masked"]:
+            idx = list(range(len(segtext[no]["case"])))
+        else:
+            st = case.find(q["text"])
+            check(case.count(q["text"]) == 1, f"白話定位{no}：題目句子在本則中不是剛好出現一次")
+            idx = seg_span(no, "case", st, st + len(q["text"]))
+            check(len(idx) == 1, f"白話定位{no}：題目句子跨 {len(idx)} 個句段")
+        q["bh"] = {"part": "case", "segs": idx, "notes": note_ids(no, "case", idx)}
+    for q in who:
+        no, case = q["no"], byno[q["no"]]["case"]
+        head, _ = who_prefix(case)
+        idx = seg_span(no, "case", 0, len(head))
+        check(sum(len(segtext[no]["case"][i]) for i in idx) == len(head), f"白話禪師{no}：截取前段不在句段邊界")
+        q["bh"] = {"part": "case", "segs": idx, "notes": note_ids(no, "case", idx)}
+    for q in verse:
+        no = q["no"]
+        idx = list(range(len(segtext[no]["verse"])))
+        check("".join(segtext[no]["verse"]) == q["text"], f"白話頌{no}：句段與頌不符")
+        q["bh"] = {"part": "verse", "segs": idx, "notes": note_ids(no, "verse", idx)}
+    payload["baihua"] = {"version": bh_src["version"], "date": bh_src["date"], "cases": baihua}
+
     rare = json.loads((ROOT / "web" / "fonts" / "rare.json").read_text(encoding="utf-8"))
     used = {ch for c in cases["cases"] for k in ("title", "case", "comment", "verse") for ch in c[k] if ord(ch) > 0xFFFF}
+    # 白話、註釋、讀法提示用到的罕見字也必須在字型中（規格 v1.7 §6.7）
+    bh_text = json.dumps(baihua, ensure_ascii=False)
+    used |= {ch for ch in bh_text if ord(ch) > 0xFFFF}
     covered = set("".join(f["chars"] for f in rare["files"]))
     check(used <= covered, f"罕見字字型缺字：{sorted(used - covered)}")
     css = "".join(

@@ -135,6 +135,25 @@ body.art .ranges{background:rgba(255,255,255,.3);border-color:rgba(232,214,196,.
 .cut{color:var(--muted);letter-spacing:.05em}
 .credits{margin:6px 0 0;padding-left:1.2em}
 .credits li{margin:2px 0}
+/* 白話（D-040，規格 v1.7）：原文明體、白話黑體略小加淡底與左側色條，兩者明顯區分 */
+.bhbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}
+.bh-tg{border:1px solid var(--accent);background:#fff;color:var(--accent-d);border-radius:999px;padding:5px 16px;font-weight:700;font-size:.92rem;min-height:36px}
+.bh-tg[aria-pressed=true]{background:var(--accent);color:#fff}
+.bhnote{font-size:.8rem;color:var(--muted);line-height:1.5;margin:8px 0 0}
+.src p.bhnote{font-family:var(--sans);border:0;padding:0;white-space:normal;line-height:1.5}
+.bp{margin:0 0 12px}
+.src .bp p.o{margin:0}
+.bp .b{font-family:var(--sans);font-size:.95rem;line-height:1.75;margin:6px 0 0;padding:6px 10px 6px 12px;background:color-mix(in srgb,var(--s2,#8FA9C9) 9%,#fff);border-left:3px solid var(--s2,#8FA9C9);border-radius:0 8px 8px 0;word-break:break-word}
+.bn{list-style:none;margin:6px 0 0;padding:0 0 0 14px;font-size:.86rem;line-height:1.6;color:#4a4038}
+.bn li{margin:4px 0}
+.bn b{font-family:var(--serif);font-weight:600;color:var(--ink)}
+.bt{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:0 7px;margin-left:5px;vertical-align:1px;white-space:nowrap}
+.bt.x{background:#F3E6F7;color:#7A4F8C}
+.bt.q{background:#FBEAD9;color:#9A5A1E}
+.hints{margin:6px 0 0;padding-left:1.4em;font-size:.95rem;line-height:1.7}
+.hints li{margin:4px 0}
+.bhlink{border:0;background:none;padding:6px 0 0;color:var(--accent-d);font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:.92rem;text-align:left}
+details.src.bhq summary{color:var(--accent-d);font-weight:700}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -163,6 +182,8 @@ body.art .ranges{background:rgba(255,255,255,.3);border-color:rgba(232,214,196,.
       <div class="ranges" id="ranges"></div>
       <div class="setrow" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px"><div><div class="label" style="margin:0">每回合題數</div><div class="small">1 到所選範圍的則數</div></div>
         <div class="stepper"><button id="cnt-minus" aria-label="減少題數">−</button><output id="cnt">10</output><button id="cnt-plus" aria-label="增加題數">＋</button></div></div>
+      <div class="setrow" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px"><div><div class="label" style="margin:0">白話</div><div class="small">作答後可看該句的白話（題目仍只用原文）</div></div>
+        <div class="ranges" id="bhq-set"><button class="chip" data-v="1" aria-pressed="true">開</button><button class="chip" data-v="0" aria-pressed="false">關</button></div></div>
     </div>
     <button class="primary" id="start" disabled>開始</button>
     <p class="credit" id="home-credit"></p>
@@ -179,6 +200,7 @@ body.art .ranges{background:rgba(255,255,255,.3);border-color:rgba(232,214,196,.
       <div class="opts" id="q-opts"></div>
       <div class="fb" id="q-fb"></div>
       <details class="src" id="q-src" hidden><summary>展開這一則原文</summary><div id="q-src-body"></div></details>
+      <details class="src bhq" id="q-bh" hidden><summary>看白話</summary><div id="q-bh-body"></div></details>
       <button class="primary wait" id="next">下一題</button>
     </div>
   </section>
@@ -203,11 +225,12 @@ body.art .ranges{background:rgba(255,255,255,.3);border-color:rgba(232,214,196,.
   <section id="v-read" hidden>
     <div id="read-index">
       <div class="card"><p class="intro">《無門關》四十八則原文。點選標題閱讀。</p>
+        <p class="small" style="margin:6px 0 0">每則上方有「白話」按鈕，可展開逐段白話、註釋與讀法提示。</p>
         <p class="small" style="margin:6px 0 0">也可以直接用網址指定，例如在網址後面加上 #case-40 就會打開第 40 則。</p></div>
       <div class="toc" id="read-list"></div>
     </div>
     <div id="read-one" hidden>
-      <div class="card src" id="read-body"></div>
+      <div class="card src"><div class="bhbar"><span class="small" id="read-pos"></span><button class="bh-tg" id="bh-tg" aria-pressed="false">白話</button></div><div id="read-body"></div></div>
       <div class="row">
         <button class="soft-btn" id="read-prev">← 上一則</button>
         <button class="soft-btn" id="read-toc">目錄</button>
@@ -220,13 +243,17 @@ body.art .ranges{background:rgba(255,255,255,.3);border-color:rgba(232,214,196,.
     <div class="card about">
       <h2 style="margin-top:0;font-size:1.15rem">關於</h2>
       <p>本遊戲的公案原文取自 CBETA 電子佛典《<span id="a-title"></span>》（大正新脩大藏經 T48n2005），由程式從原文檔取出，不經改寫。</p>
-      <p>「禪師是誰」一題把人物名遮成「□」，「公案定位」少數題目把標題字樣遮成「□」，這是出題方式；其餘文字與原文相同。</p>
+      <p>「禪師是誰」一題把人物名遮成「□」，「公案定位」少數題目把標題字樣遮成「□」，這是出題方式；其餘文字與原文相同。白話只用於閱讀參考，不影響題目（見下方「白話解說」）。</p>
       <h3 style="font-size:1rem;margin-bottom:0">來源與授權</h3>
       <p class="small">發行：<span id="a-dist"></span><br>原檔日期：<span id="a-date"></span><br>授權：<code id="a-avail"></code></p>
       <p class="small">CBETA 原檔僅供非商業使用，散布時須保留原檔標頭。本遊戲免費、非商業。原檔（含標頭）保存在本專案的程式庫中。</p>
       <p class="small">CBETA 線上閱讀：cbetaonline.dila.edu.tw</p>
       <p class="small">例如第 40 則「何故𦗚？」：「𦗚」是罕見字，CBETA 註明其字形為「斬」在上、「耳」在下；後面的「？」是原文的問號。</p>
       <p class="small">罕見字（<span id="a-rare"></span>）以花園明朝（HanaMin）字型的極小子集顯示；該字型採 Hanazono Font License／SIL OFL-1.1 雙授權，本遊戲中的字族名改為 ZKRare。</p>
+      <h3 style="font-size:1rem;margin-bottom:0">白話解說</h3>
+      <p class="small">原文頁每則可打開「白話」，逐段對照原文與白話，並附人物、詞語註釋與讀法提示；作答後也可「看白話」，只顯示該題那幾句的白話與註釋（首頁「白話」設為「關」時不顯示）。白話只用於閱讀參考，不用於出題，題目一律只用原文。</p>
+      <p class="small">白話與註釋由 AI（Claude）撰寫，經另一 AI 工具分批審查修訂，再由撰稿端全書終校（版本 <span id="a-bhver"></span>）；未經人類專家審定，非權威譯本。僅供參考，以原文為準。</p>
+      <p class="small">註釋標「解讀」者是一種理解方式，不是原文明寫的意思；標「待考」者是詞義或人物身分尚無可靠出處，正文保留原詞。部分人物與詞語註釋的辭書出處仍在補充。</p>
       <p class="small">背景音樂為網頁即時合成的古箏風撥弦（五聲音階隨機生成），並非錄音，亦非特定曲目；音效同樣為即時合成。</p>
       <h3 style="font-size:1rem;margin-bottom:0">圖片來源</h3>
       <p class="small" style="margin-bottom:0">首頁與結果頁的背景古畫取自國立故宮博物院 Open Data，依 CC BY 4.0 使用；網頁上以淡化方式呈現，並去除裱邊。</p>
@@ -302,7 +329,7 @@ function buildHome(){
   $("games").onclick = e => { const b = e.target.closest(".game"); if(!b) return;
     pick.game = b.dataset.g; document.body.dataset.game = pick.game; document.querySelectorAll(".game").forEach(x => x.setAttribute("aria-pressed", x===b)); $("start").disabled = false; };
   $("ranges").onclick = e => { const b = e.target.closest(".chip"); if(!b) return;
-    pick.range = +b.dataset.r; document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x===b)); setCount(count); };
+    pick.range = +b.dataset.r; document.querySelectorAll("#ranges .chip").forEach(x => x.setAttribute("aria-pressed", x===b)); setCount(count); };
   $("cnt-minus").onclick = () => setCount(count - 1);
   $("cnt-plus").onclick = () => setCount(count + 1);
   setCount(count);
@@ -478,6 +505,47 @@ function srcHTML(no){
   return `<h3>第${no}則　${esc(c.title)}</h3><p>${esc(c.case)}</p><h3>無門曰</h3><p>${esc(c.comment.replace(/^無門曰：/,""))}</p><h3>頌</h3><p>${esc(c.verse)}</p>`;
 }
 
+/* ---------- 白話（D-040，規格 v1.7）：資料由建置程式從合併稿取出，網頁不改寫；原文句段依段長切出（與 tools/segment.py 相同切點） ---------- */
+const BH = DATA.baihua.cases;
+const BH_NOTE = "白話與註釋由 AI（Claude）撰寫，經另一 AI 工具分批審查修訂，非權威譯本；僅供參考，以原文為準。";
+const PART_NAME = {case:"本則", comment:"無門曰", verse:"頌"};
+let bhRead = store.get("zk-bh-read", "0") === "1";   // 原文頁白話開關，記住（Q31＝A）
+let bhQuiz = store.get("zk-bh-quiz", "1") === "1";   // 作答後「看白話」：首頁「白話」開／關（D-042）
+function origSegs(no, part){
+  const t = byNo[no][part], out = []; let p = 0;
+  for(const n of BH[no].seg[part]){ out.push(t.slice(p, p + n)); p += n; }
+  return out;
+}
+function noteHTML(n){
+  return `<li><b>${esc(n.t)}</b>${n.x ? '<span class="bt x">解讀</span>' : ""}${n.q ? '<span class="bt q">待考</span>' : ""}：${esc(n.n)}</li>`;
+}
+// 一個句段：原文＋白話＋（可選）註釋
+function segHTML(no, part, i, notes){
+  let o = origSegs(no, part)[i];
+  if(part === "comment" && i === 0) o = o.replace(/^無門曰：/, "");
+  return `<div class="bp"><p class="o">${esc(o)}</p><div class="b">${esc(BH[no][part][i])}</div>${notes.length ? `<ul class="bn">${notes.map(noteHTML).join("")}</ul>` : ""}</div>`;
+}
+// 原文頁展開白話：逐段對照，註釋放在該詞第一次出現的句段下（Q32＝A），最後讀法提示
+function bhReadHTML(no){
+  const b = BH[no], c = byNo[no];
+  let h = `<p class="bhnote">${BH_NOTE}</p>`;
+  for(const part of ["case","comment","verse"]){
+    h += part === "case" ? `<h3>第${no}則　${esc(c.title)}</h3>` : `<h3>${PART_NAME[part]}</h3>`;
+    h += b[part].map((_, i) => segHTML(no, part, i, b.notes.filter(n => n.at[0] === part && n.at[1] === i))).join("");
+  }
+  h += `<h3>讀法提示（只提問，不給答案）</h3><ol class="hints">${b.hints.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
+  return h;
+}
+// 作答後「看白話」：只顯示該題對應的句段與出現在其中的註釋（規格 v1.7 §6.5）
+function bhQuizHTML(q){
+  const b = BH[q.no], m = q.bh;
+  let h = `<h3>第${q.no}則　${esc(byNo[q.no].title)}・${PART_NAME[m.part]}${m.segs.length < b[m.part].length ? "（題目這幾句）" : ""}</h3>`;
+  h += m.segs.map(i => segHTML(q.no, m.part, i, [])).join("");
+  if(m.notes.length) h += `<ul class="bn" style="padding-left:0">${m.notes.map(k => noteHTML(b.notes[k])).join("")}</ul>`;
+  h += `<p class="bhnote">${BH_NOTE}</p><button type="button" class="bhlink" data-bhcase="${q.no}">讀第${q.no}則〈${esc(byNo[q.no].title)}〉的整則白話 →</button>`;
+  return h;
+}
+
 function renderQ(){
   const q = round.qs[round.i];
   $("q-count").textContent = `第 ${round.i+1} / ${round.qs.length} 題　${round.score} 分`;
@@ -487,6 +555,7 @@ function renderQ(){
   $("q-opts").innerHTML = q.options.map((o,k) => `<button class="opt" data-k="${k}"><i>${"ABC"[k]}</i><span>${esc(o.label)}</span></button>`).join("");
   $("q-fb").textContent = ""; $("q-fb").className = "fb";
   $("q-src").hidden = true; $("q-src").open = false;
+  $("q-bh").hidden = true; $("q-bh").open = false; $("q-bh-body").innerHTML = "";
   $("next").classList.add("wait"); round.answered = false;
 }
 
@@ -501,6 +570,7 @@ function answer(k){
   $("q-count").textContent = `第 ${round.i+1} / ${round.qs.length} 題　${round.score} 分`;
   $("q-prog").style.width = ((round.i+1) / round.qs.length * 100) + "%";
   $("q-src-body").innerHTML = srcHTML(q.no); $("q-src").hidden = false;
+  if(bhQuiz){ $("q-bh-body").innerHTML = bhQuizHTML(q); $("q-bh").hidden = false; }
   $("next").textContent = round.i === round.qs.length-1 ? "看結果" : "下一題";
   $("next").classList.remove("wait"); round.answered = true; $("next").focus();
 }
@@ -522,7 +592,8 @@ function finish(){
     const right = w.q.options.find(x => x.value === w.q.correct).label;
     return `<li><div class="qtext" style="font-size:1.05rem">${qHTML(w.q)}</div>
       <div class="small">你選：${esc(w.chose)}　正解：<b style="color:var(--hit)">${esc(right)}</b></div>
-      <details class="src"><summary>展開原文</summary>${srcHTML(w.q.no)}</details></li>`; }).join("");
+      <details class="src"><summary>展開原文</summary>${srcHTML(w.q.no)}</details>${bhQuiz ? `
+      <details class="src bhq"><summary>看白話</summary>${bhQuizHTML(w.q)}</details>` : ""}</li>`; }).join("");
   pickArt();
   show("result");
 }
@@ -544,22 +615,47 @@ $("about-link").onclick = () => { const cur = curView(); if(cur) backTo = cur; s
 $("read-list").innerHTML = DATA.cases.map(c => `<button data-n="${c.no}"><small>${c.no}</small>${esc(c.title)}</button>`).join("");
 let readNo = 1;
 function readIndex(){ $("read-index").hidden = false; $("read-one").hidden = true; show("read"); try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} }
-function openCase(n){
+let bhForce = false;   // 由 #case-N-baihua 或「整則白話」連結打開：這次一定展開，不改記住的設定
+function renderRead(){
+  const on = bhRead || bhForce;
+  $("bh-tg").setAttribute("aria-pressed", on);
+  $("bh-tg").setAttribute("aria-label", "白話：" + (on ? "開" : "關"));
+  $("read-pos").textContent = `第 ${readNo} / 48 則`;
+  $("read-body").innerHTML = on ? bhReadHTML(readNo) : srcHTML(readNo);
+}
+function openCase(n, force){
   readNo = Math.min(48, Math.max(1, n));
-  $("read-body").innerHTML = srcHTML(readNo);
+  bhForce = !!force;
+  renderRead();
   $("read-prev").disabled = readNo === 1; $("read-next").disabled = readNo === 48;
   $("read-index").hidden = true; $("read-one").hidden = false; show("read");
-  try{ if(location.hash !== "#case-" + readNo) history.replaceState(null, "", "#case-" + readNo); }catch(e){}
+  const h = "#case-" + readNo + (bhForce ? "-baihua" : "");
+  try{ if(location.hash !== h) history.replaceState(null, "", h); }catch(e){}
 }
+$("bh-tg").onclick = () => {
+  const on = !(bhRead || bhForce);
+  bhRead = on; bhForce = false; store.set("zk-bh-read", on ? "1" : "0");
+  renderRead();
+  try{ history.replaceState(null, "", "#case-" + readNo); }catch(e){}
+};
+// 作答中／結果頁的「整則白話」連結：打開原文頁並展開白話；「← 返回」回到原來畫面（回合不中斷）
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-bhcase]"); if(!b) return;
+  const cur = curView(); if(cur && cur !== "read") backTo = cur;
+  openCase(+b.dataset.bhcase, true);
+});
+function renderBhq(){ document.querySelectorAll("#bhq-set .chip").forEach(x => x.setAttribute("aria-pressed", (x.dataset.v === "1") === bhQuiz)); }
+$("bhq-set").onclick = e => { const b = e.target.closest(".chip"); if(!b) return; bhQuiz = b.dataset.v === "1"; store.set("zk-bh-quiz", bhQuiz ? "1" : "0"); renderBhq(); };
+renderBhq();
 $("read-link").onclick = () => { const cur = curView(); if(cur && cur !== "read") backTo = cur; readIndex(); };
 $("back").onclick = () => show(backTo === "read" || backTo === "about" ? "home" : backTo);
 $("snd").onclick = () => { soundOn = !soundOn; store.set("zk-sound", soundOn ? "1" : "0"); renderSnd(); if(soundOn) sfx("ok"); };
 $("mus").onclick = () => music.toggle();
 $("read-list").onclick = e => { const b = e.target.closest("button"); if(b) openCase(+b.dataset.n); };
-$("read-prev").onclick = () => openCase(readNo - 1);
-$("read-next").onclick = () => openCase(readNo + 1);
+$("read-prev").onclick = () => openCase(readNo - 1, bhForce);
+$("read-next").onclick = () => openCase(readNo + 1, bhForce);
 $("read-toc").onclick = readIndex;
-function route(){ const m = /^#case-(\d{1,2})$/.exec(location.hash); if(m && +m[1] >= 1 && +m[1] <= 48) openCase(+m[1]); }
+function route(){ const m = /^#case-(\d{1,2})(-baihua)?$/.exec(location.hash); if(m && +m[1] >= 1 && +m[1] <= 48) openCase(+m[1], !!m[2]); }
 window.addEventListener("hashchange", route);
 $("a-title").textContent = DATA.header.title;
 $("a-dist").textContent = DATA.header.distributor;
@@ -574,7 +670,8 @@ pickArt();
 buildHome();
 renderSnd();
 music.render();
-if(!/^#case-\d{1,2}$/.test(location.hash)) show("home");
+$("a-bhver").textContent = `${DATA.baihua.version}，${DATA.baihua.date}`;
+if(!/^#case-\d{1,2}(-baihua)?$/.test(location.hash)) show("home");
 route();
 
 /* ---------- PWA（D-033，比照聖經學習遊戲 D-042～D-045）：只在獨立網頁（GitHub Pages）啟用；claude.ai 試玩頁在框架中，不註冊 ---------- */
