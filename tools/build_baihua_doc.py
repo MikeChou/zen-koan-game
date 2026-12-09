@@ -131,7 +131,7 @@ def main():
         done |= {int(k) for k in json.loads(f.read_text(encoding="utf-8"))["cases"]}
     done |= set(nos)
     recheck = drafts.get("recheck")
-    rtxt = ("\n\n**附帶複核（本次另加）**：文件最後的「三、附帶複核」列出前兩批修訂稿所有改過的地方（由程式比對新舊版本產生）。"
+    rtxt = ("\n\n**附帶複核（本次另加）**：文件最後的「三、附帶複核」列出前批修訂稿所有改過的地方（由程式比對新舊版本產生）。"
             "請逐處判斷修訂後是否正確、有沒有新引入的錯誤；沒有問題的不必逐條回報，只回報有問題的位置，格式同上，位置代號照清單。") if recheck else ""
     md.append(BRIEF.replace("{N}", CN.get(len(nos), str(len(nos))))
               .replace("其餘 45 則", f"其餘 {48 - len(done)} 則").replace("{RECHECK}", rtxt))
