@@ -1,5 +1,5 @@
 /* 禪學公案遊戲（無門關）— Service Worker（由 tools/build_web.py 產生 web/sw.js；版本＝網頁、manifest、圖示與背景圖的雜湊） */
-const VERSION = "1a4c9f8ff46d";
+const VERSION = "4f5f3a7eb6aa";
 const SHELL = "zk-shell-" + VERSION;
 const FILES = ["./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png",

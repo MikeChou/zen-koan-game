@@ -124,7 +124,7 @@ with sync_playwright() as p:
         page.goto(URL); page.reload()
 
         # ---- 作答後看白話（三種遊戲） ----
-        ok(page.get_attribute("#bhq-set .chip[data-v='1']", "aria-pressed") == "true", f"{tag}: 首頁白話預設「開」")
+        ok(page.get_attribute("#bhq", "aria-pressed") == "true" and page.is_visible("#bhq"), f"{tag}: 頁首白話開關可見、預設「開」")
         for g in ("locate", "who", "verse"):
             page.click(f".game[data-g='{g}']")
             page.evaluate("setCount(3)")
@@ -153,24 +153,32 @@ with sync_playwright() as p:
             ok(not overflow(page), f"{tag} {g}: 結果頁無橫向溢出")
             page.click("#to-home")
 
-        # ---- 首頁「白話」關 ----
-        page.click("#bhq-set .chip[data-v='0']")
+        # ---- 頁首「白話」關（D-044） ----
+        page.click("#bhq")
         ok(page.evaluate("localStorage.getItem('zk-bh-quiz')") == "0", f"{tag}: 白話「關」已記住")
-        ok(page.get_attribute("#ranges .chip[data-r='0']", "aria-pressed") == "true", f"{tag}: 切換白話不影響範圍按鈕")
         page.reload()
-        ok(page.get_attribute("#bhq-set .chip[data-v='0']", "aria-pressed") == "true", f"{tag}: 重新載入後仍為「關」")
+        ok(page.get_attribute("#bhq", "aria-pressed") == "false", f"{tag}: 重新載入後仍為「關」")
         page.click(".game[data-g='who']"); page.evaluate("setCount(2)"); page.click("#start")
         answer(page, wrong=True)
         ok(page.is_hidden("#q-bh"), f"{tag}: 白話關時作答後不出現看白話")
+        ok(page.is_visible("#bhq"), f"{tag}: 作答中頁首仍有白話開關")
+        page.click("#bhq")
+        ok(page.is_visible("#q-bh"), f"{tag}: 作答中打開白話立即出現看白話")
+        page.click("#bhq")
+        ok(page.is_hidden("#q-bh"), f"{tag}: 作答中關掉白話立即隱藏")
+        ok(page.evaluate("document.querySelector('header').scrollHeight <= 70") and not overflow(page), f"{tag}: 作答中頁首不換行、無溢出")
         ok(page.is_visible("#q-src"), f"{tag}: 白話關時仍可展開原文")
         page.click("#next"); answer(page, wrong=True); page.click("#next")
-        ok(page.locator("#r-review li").count() == 2 and page.locator("#r-review details.bhq").count() == 0,
+        ok(page.locator("#r-review > li").count() == 2 and page.locator("#r-review details.bhq:visible").count() == 0,
            f"{tag}: 白話關時錯題回顧沒有看白話")
         page.click("#to-home")
         page.click("#read-link"); page.click("#read-list button[data-n='5']"); page.click("#bh-tg")
+        ok(page.is_hidden("#bhq"), f"{tag}: 原文頁頁首不顯示白話開關（與音樂相同）")
         ok(page.locator("#read-body .bp").count() > 0, f"{tag}: 白話關時原文頁開關仍可用")
         page.click("#back")
-        page.click("#bhq-set .chip[data-v='1']")
+        page.click("#bhq")
+        ok(page.get_attribute("#bhq", "aria-pressed") == "true", f"{tag}: 首頁打開白話")
+        ok(page.evaluate("document.querySelector('header').scrollHeight <= 70") and not overflow(page), f"{tag}: 首頁頁首不換行、無溢出")
 
         # ---- 關於頁 ----
         page.click("#about-link")

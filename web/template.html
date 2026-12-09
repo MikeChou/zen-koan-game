@@ -43,6 +43,7 @@ nav{display:flex;gap:10px;align-items:center}
 .tg svg{width:17px;height:17px;flex:none}
 .tg[aria-pressed=false]{color:var(--muted);background:transparent}
 .tg .off{display:none}.tg[aria-pressed=false] .off{display:inline}
+.tg#bhq[aria-pressed=true]{color:var(--accent-d);border-color:color-mix(in srgb,var(--accent) 40%,#fff)}
 .tg#mus[aria-pressed=true]{color:var(--accent-d);border-color:color-mix(in srgb,var(--accent) 40%,#fff)}
 @media (max-width:400px){header h1{font-size:1.15rem}nav{gap:6px}.link{font-size:.84rem}.tg{padding:0 7px}.tg span{display:none}}
 @media (display-mode:standalone){body{padding-top:env(safe-area-inset-top)}}
@@ -154,6 +155,7 @@ body.art .ranges{background:rgba(255,255,255,.3);border-color:rgba(232,214,196,.
 .hints li{margin:4px 0}
 .bhlink{border:0;background:none;padding:6px 0 0;color:var(--accent-d);font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:.92rem;text-align:left}
 details.src.bhq summary{color:var(--accent-d);font-weight:700}
+body.nobh .bhq{display:none!important}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -162,7 +164,7 @@ details.src.bhq summary{color:var(--accent-d);font-weight:700}
 <div class="wrap">
   <header>
     <h1 id="home-link" title="回首頁">禪學公案<span>·</span>無門關</h1>
-    <nav><button class="tg" id="snd" aria-pressed="true" aria-label="音效：開" title="音效開關"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>音效</span></button><button class="tg" id="mus" aria-pressed="false" aria-label="古箏音樂：關" title="古箏背景音樂開關"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.8" fill="currentColor"/><circle cx="17.5" cy="15" r="2.8" fill="currentColor"/><path class="off" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>音樂</span></button><button class="tg" id="inst" hidden title="安裝成 App"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg><span>安裝</span></button><button class="link" id="read-link">原文</button><button class="link" id="about-link">關於</button><button class="back" id="back" hidden>← 返回</button></nav>
+    <nav><button class="tg" id="snd" aria-pressed="true" aria-label="音效：開" title="音效開關"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>音效</span></button><button class="tg" id="mus" aria-pressed="false" aria-label="古箏音樂：關" title="古箏背景音樂開關"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.8" fill="currentColor"/><circle cx="17.5" cy="15" r="2.8" fill="currentColor"/><path class="off" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>音樂</span></button><button class="tg" id="bhq" aria-pressed="true" aria-label="作答後看白話：開" title="作答後看白話開關（題目仍只用原文）"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5.5c3-1.2 6-1.2 9 .8 3-2 6-2 9-.8V19c-3-1.2-6-1.2-9 .8-3-2-6-2-9-.8z"/><path d="M12 6.3v13.5"/><path class="off" d="M3 3l18 18" stroke-linecap="round"/></svg><span>白話</span></button><button class="tg" id="inst" hidden title="安裝成 App"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg><span>安裝</span></button><button class="link" id="read-link">原文</button><button class="link" id="about-link">關於</button><button class="back" id="back" hidden>← 返回</button></nav>
   </header>
 
   <div class="insthelp" id="insthelp" hidden role="dialog" aria-label="安裝說明">
@@ -182,8 +184,6 @@ details.src.bhq summary{color:var(--accent-d);font-weight:700}
       <div class="ranges" id="ranges"></div>
       <div class="setrow" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px"><div><div class="label" style="margin:0">每回合題數</div><div class="small">1 到所選範圍的則數</div></div>
         <div class="stepper"><button id="cnt-minus" aria-label="減少題數">−</button><output id="cnt">10</output><button id="cnt-plus" aria-label="增加題數">＋</button></div></div>
-      <div class="setrow" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px"><div><div class="label" style="margin:0">白話</div><div class="small">作答後可看該句的白話（題目仍只用原文）</div></div>
-        <div class="ranges" id="bhq-set"><button class="chip" data-v="1" aria-pressed="true">開</button><button class="chip" data-v="0" aria-pressed="false">關</button></div></div>
     </div>
     <button class="primary" id="start" disabled>開始</button>
     <p class="credit" id="home-credit"></p>
@@ -253,9 +253,9 @@ details.src.bhq summary{color:var(--accent-d);font-weight:700}
       <h3 style="font-size:1rem;margin-bottom:0">白話解說</h3>
       <p class="small">《無門關》每一則分三部分：<b>本則</b>是公案本身；<b>無門曰</b>是編者無門（無門慧開）對這則公案的評語；<b>頌</b>是無門以四句短詩寫下的心得。原文頁與白話都依這三部分排列。</p>
       <p class="small"><b>白話</b>：在原文頁每則上方按「白話」，原文會逐句配上白話，人物與詞語的註釋放在該詞第一次出現的句子下方，最後是讀法提示（只提問，不給答案）。打開後會記住，翻到其他則也維持展開。</p>
-      <p class="small"><b>看白話</b>：作答後出現，只顯示這一題那幾句的白話與註釋。</p>
+      <p class="small"><b>看白話</b>：作答後出現，只顯示這一題那幾句的白話與註釋。頁首右上方的「白話」按鈕可開關（與「音樂」同一排，預設開，會記住）；關掉時作答過程與錯題回顧都不出現「看白話」。</p>
       <p class="small"><b>整則白話</b>：在「看白話」最下方點「讀第 N 則〈標題〉的整則白話」，可看該則本則、無門曰、頌的完整白話與註釋；這個畫面下方不顯示翻頁按鈕，按右上方「← 返回」就回到原來的題目，回合不中斷。</p>
-      <p class="small">原文頁每則可打開「白話」，逐段對照原文與白話，並附人物、詞語註釋與讀法提示；作答後也可「看白話」，只顯示該題那幾句的白話與註釋（首頁「白話」設為「關」時不顯示）。白話只用於閱讀參考，不用於出題，題目一律只用原文。</p>
+      <p class="small">原文頁每則可打開「白話」，逐段對照原文與白話，並附人物、詞語註釋與讀法提示；作答後也可「看白話」，只顯示該題那幾句的白話與註釋（頁首右上方「白話」設為關時不顯示）。白話只用於閱讀參考，不用於出題，題目一律只用原文。</p>
       <p class="small">白話與註釋由 AI（Claude）撰寫，經另一 AI 工具分批審查修訂，再由撰稿端全書終校（版本 <span id="a-bhver"></span>）；未經人類專家審定，非權威譯本。僅供參考，以原文為準。</p>
       <p class="small">註釋標「解讀」者是一種理解方式，不是原文明寫的意思；標「待考」者是詞義或人物身分尚無可靠出處，正文保留原詞。部分人物與詞語註釋的辭書出處仍在補充。</p>
       <p class="small">背景音樂為網頁即時合成的古箏風撥弦（五聲音階隨機生成），並非錄音，亦非特定曲目；音效同樣為即時合成。</p>
@@ -321,7 +321,7 @@ function show(v){ for(const id of ["home","quiz","result","read","about"]) $("v-
   document.body.classList.toggle("art", v === "home" || v === "result");
   const sub = v === "read" || v === "about";
   $("read-link").hidden = $("about-link").hidden = sub || v === "quiz";
-  $("snd").hidden = $("mus").hidden = sub; $("inst").classList.toggle("sub", sub || v === "quiz"); $("back").hidden = !sub;
+  $("snd").hidden = $("mus").hidden = $("bhq").hidden = sub; $("inst").classList.toggle("sub", sub || v === "quiz"); $("back").hidden = !sub;
   $("home-link").classList.toggle("locked", v === "quiz");
   if(v !== "read" && location.hash.startsWith("#case-")){ try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} } }
 
@@ -574,7 +574,7 @@ function answer(k){
   $("q-count").textContent = `第 ${round.i+1} / ${round.qs.length} 題　${round.score} 分`;
   $("q-prog").style.width = ((round.i+1) / round.qs.length * 100) + "%";
   $("q-src-body").innerHTML = srcHTML(q.no); $("q-src").hidden = false;
-  if(bhQuiz){ $("q-bh-body").innerHTML = bhQuizHTML(q); $("q-bh").hidden = false; }
+  $("q-bh-body").innerHTML = bhQuizHTML(q); $("q-bh").hidden = false;   // 白話「關」時以 body.nobh 隱藏（D-042、D-044）
   $("next").textContent = round.i === round.qs.length-1 ? "看結果" : "下一題";
   $("next").classList.remove("wait"); round.answered = true; $("next").focus();
 }
@@ -596,8 +596,8 @@ function finish(){
     const right = w.q.options.find(x => x.value === w.q.correct).label;
     return `<li><div class="qtext" style="font-size:1.05rem">${qHTML(w.q)}</div>
       <div class="small">你選：${esc(w.chose)}　正解：<b style="color:var(--hit)">${esc(right)}</b></div>
-      <details class="src"><summary>展開原文</summary>${srcHTML(w.q.no)}</details>${bhQuiz ? `
-      <details class="src bhq"><summary>看白話</summary>${bhQuizHTML(w.q)}</details>` : ""}</li>`; }).join("");
+      <details class="src"><summary>展開原文</summary>${srcHTML(w.q.no)}</details>
+      <details class="src bhq"><summary>看白話</summary>${bhQuizHTML(w.q)}</details></li>`; }).join("");
   pickArt();
   show("result");
 }
@@ -649,8 +649,9 @@ document.addEventListener("click", e => {
   const cur = curView(); if(cur && cur !== "read") backTo = cur;
   openCase(+b.dataset.bhcase, "game");
 });
-function renderBhq(){ document.querySelectorAll("#bhq-set .chip").forEach(x => x.setAttribute("aria-pressed", (x.dataset.v === "1") === bhQuiz)); }
-$("bhq-set").onclick = e => { const b = e.target.closest(".chip"); if(!b) return; bhQuiz = b.dataset.v === "1"; store.set("zk-bh-quiz", bhQuiz ? "1" : "0"); renderBhq(); };
+// 頁首「白話」開關（D-044，仿「音樂」）：控制作答後與錯題回顧的「看白話」；作答中切換立即生效
+function renderBhq(){ $("bhq").setAttribute("aria-pressed", bhQuiz); $("bhq").setAttribute("aria-label", "作答後看白話：" + (bhQuiz ? "開" : "關")); document.body.classList.toggle("nobh", !bhQuiz); }
+$("bhq").onclick = () => { bhQuiz = !bhQuiz; store.set("zk-bh-quiz", bhQuiz ? "1" : "0"); renderBhq(); };
 renderBhq();
 $("read-link").onclick = () => { const cur = curView(); if(cur && cur !== "read") backTo = cur; readIndex(); };
 $("back").onclick = () => show(backTo === "read" || backTo === "about" ? "home" : backTo);
