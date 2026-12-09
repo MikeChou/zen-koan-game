@@ -90,6 +90,7 @@ with sync_playwright() as p:
         # ---- 原文頁開關 ----
         page.click("#read-link"); page.click("#read-list button[data-n='1']")
         ok(page.get_attribute("#bh-tg", "aria-pressed") == "false", f"{tag}: 白話開關預設收起")
+        ok(page.is_visible("#read-nav"), f"{tag}: 一般原文頁有翻頁按鈕")
         ok(page.locator("#read-body .bp").count() == 0, f"{tag}: 收起時不顯示白話")
         page.click("#bh-tg")
         ok(page.get_attribute("#bh-tg", "aria-pressed") == "true", f"{tag}: 按下後展開")
@@ -141,6 +142,7 @@ with sync_playwright() as p:
             page.click("#q-bh-body .bhlink")
             ok(page.is_visible("#v-read") and page.locator("#read-body .bp").count() > 0, f"{tag} {g}: 連到整則白話")
             ok(page.evaluate("location.hash") == f"#case-{no}-baihua", f"{tag} {g}: 網址為 #case-{no}-baihua")
+            ok(page.is_hidden("#read-nav") and page.is_visible("#back"), f"{tag} {g}: 整則白話不顯示下方翻頁按鈕，只有右上方返回")
             page.click("#back")
             ok(page.is_visible("#v-quiz") and page.evaluate("round.i") == qi and page.evaluate("round.answered"),
                f"{tag} {g}: 返回同一題、回合不中斷")
@@ -173,6 +175,7 @@ with sync_playwright() as p:
         # ---- 關於頁 ----
         page.click("#about-link")
         txt = page.inner_text("#v-about")
+        ok(all(k in txt for k in ("無門曰", "頌", "看白話", "整則白話")), f"{tag}: 關於頁說明無門曰、頌、白話、整則白話")
         ok("白話解說" in txt and "final-1" in txt and "以原文為準" in txt and "待考" in txt, f"{tag}: 關於頁白話說明")
         ok(not overflow(page), f"{tag}: 關於頁無橫向溢出")
         ok(not errors, f"{tag}: 無 JS 錯誤" + (f"：{errors[:3]}" if errors else ""))

@@ -231,7 +231,7 @@ details.src.bhq summary{color:var(--accent-d);font-weight:700}
     </div>
     <div id="read-one" hidden>
       <div class="card src"><div class="bhbar"><span class="small" id="read-pos"></span><button class="bh-tg" id="bh-tg" aria-pressed="false">白話</button></div><div id="read-body"></div></div>
-      <div class="row">
+      <div class="row" id="read-nav">
         <button class="soft-btn" id="read-prev">← 上一則</button>
         <button class="soft-btn" id="read-toc">目錄</button>
         <button class="soft-btn" id="read-next">下一則 →</button>
@@ -251,6 +251,10 @@ details.src.bhq summary{color:var(--accent-d);font-weight:700}
       <p class="small">例如第 40 則「何故𦗚？」：「𦗚」是罕見字，CBETA 註明其字形為「斬」在上、「耳」在下；後面的「？」是原文的問號。</p>
       <p class="small">罕見字（<span id="a-rare"></span>）以花園明朝（HanaMin）字型的極小子集顯示；該字型採 Hanazono Font License／SIL OFL-1.1 雙授權，本遊戲中的字族名改為 ZKRare。</p>
       <h3 style="font-size:1rem;margin-bottom:0">白話解說</h3>
+      <p class="small">《無門關》每一則分三部分：<b>本則</b>是公案本身；<b>無門曰</b>是編者無門（無門慧開）對這則公案的評語；<b>頌</b>是無門以四句短詩寫下的心得。原文頁與白話都依這三部分排列。</p>
+      <p class="small"><b>白話</b>：在原文頁每則上方按「白話」，原文會逐句配上白話，人物與詞語的註釋放在該詞第一次出現的句子下方，最後是讀法提示（只提問，不給答案）。打開後會記住，翻到其他則也維持展開。</p>
+      <p class="small"><b>看白話</b>：作答後出現，只顯示這一題那幾句的白話與註釋。</p>
+      <p class="small"><b>整則白話</b>：在「看白話」最下方點「讀第 N 則〈標題〉的整則白話」，可看該則本則、無門曰、頌的完整白話與註釋；這個畫面下方不顯示翻頁按鈕，按右上方「← 返回」就回到原來的題目，回合不中斷。</p>
       <p class="small">原文頁每則可打開「白話」，逐段對照原文與白話，並附人物、詞語註釋與讀法提示；作答後也可「看白話」，只顯示該題那幾句的白話與註釋（首頁「白話」設為「關」時不顯示）。白話只用於閱讀參考，不用於出題，題目一律只用原文。</p>
       <p class="small">白話與註釋由 AI（Claude）撰寫，經另一 AI 工具分批審查修訂，再由撰稿端全書終校（版本 <span id="a-bhver"></span>）；未經人類專家審定，非權威譯本。僅供參考，以原文為準。</p>
       <p class="small">註釋標「解讀」者是一種理解方式，不是原文明寫的意思；標「待考」者是詞義或人物身分尚無可靠出處，正文保留原詞。部分人物與詞語註釋的辭書出處仍在補充。</p>
@@ -615,7 +619,7 @@ $("about-link").onclick = () => { const cur = curView(); if(cur) backTo = cur; s
 $("read-list").innerHTML = DATA.cases.map(c => `<button data-n="${c.no}"><small>${c.no}</small>${esc(c.title)}</button>`).join("");
 let readNo = 1;
 function readIndex(){ $("read-index").hidden = false; $("read-one").hidden = true; show("read"); try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} }
-let bhForce = false;   // 由 #case-N-baihua 或「整則白話」連結打開：這次一定展開，不改記住的設定
+let bhForce = false, bhFromGame = false;   // bhFromGame：由作答／結果頁的「整則白話」打開，下方不顯示翻頁按鈕，只用右上方「← 返回」   // 由 #case-N-baihua 或「整則白話」連結打開：這次一定展開，不改記住的設定
 function renderRead(){
   const on = bhRead || bhForce;
   $("bh-tg").setAttribute("aria-pressed", on);
@@ -625,7 +629,8 @@ function renderRead(){
 }
 function openCase(n, force){
   readNo = Math.min(48, Math.max(1, n));
-  bhForce = !!force;
+  bhForce = !!force; bhFromGame = force === "game";
+  $("read-nav").hidden = bhFromGame;
   renderRead();
   $("read-prev").disabled = readNo === 1; $("read-next").disabled = readNo === 48;
   $("read-index").hidden = true; $("read-one").hidden = false; show("read");
@@ -642,7 +647,7 @@ $("bh-tg").onclick = () => {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-bhcase]"); if(!b) return;
   const cur = curView(); if(cur && cur !== "read") backTo = cur;
-  openCase(+b.dataset.bhcase, true);
+  openCase(+b.dataset.bhcase, "game");
 });
 function renderBhq(){ document.querySelectorAll("#bhq-set .chip").forEach(x => x.setAttribute("aria-pressed", (x.dataset.v === "1") === bhQuiz)); }
 $("bhq-set").onclick = e => { const b = e.target.closest(".chip"); if(!b) return; bhQuiz = b.dataset.v === "1"; store.set("zk-bh-quiz", bhQuiz ? "1" : "0"); renderBhq(); };
