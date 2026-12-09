@@ -33,6 +33,10 @@ BRIEF = """## 一、給審查 AI 的任務說明
    - **原文**：可由原文本身確認。
    - **外部**：一般佛學或禪宗史知識（人名全名、生卒、術語定義等），**撰稿者是憑記憶寫的，必須查證**。
    - **解讀**：有不同理解的說法。
+7. **詞義停損**：找不到可靠辭書或禪籍直接支持的關鍵詞，正文保留原詞，註釋寫「待考」，不為了通順先給解釋。
+8. **避免假通順**：逐字對應、但讀起來不通或會誤導的譯法，視為誤譯。
+9. **無出處的典故一律刪除**，不以「有傳說」的形式保留。
+10. 人物身分若是由文獻比對推定、而非原文寫明，保留「一般認為」。
 
 **請逐項檢查**
 - **A 忠實度**：每段白話與原文是否相符？有無漏譯、增譯、誤譯、語氣錯誤（例如疑問譯成肯定）？
@@ -73,7 +77,7 @@ BRIEF = """## 一、給審查 AI 的任務說明
 
 位置代號：「1-本-2」＝第1則本則第2段；「1-曰-3」＝第1則無門曰第3段；「1-頌-1」＝第1則頌；「註 3」＝該則註釋第3條；「提示 2」＝該則讀法提示第2條。
 
-最後請給**整體評估**：{N}則的整體品質、撰稿風格是否適合繼續用在其餘 45 則、以及你最希望撰稿者改進的三件事。
+最後請給**整體評估**：{N}則的整體品質、撰稿風格是否適合繼續用在其餘 45 則、以及你最希望撰稿者改進的三件事。{RECHECK}
 """
 
 USAGE = """## 委託人使用方式
@@ -121,7 +125,16 @@ def main():
         md.append(f"修訂說明：{drafts['_修訂']}")
         md.append("")
     md.append(USAGE)
-    md.append(BRIEF.replace("{N}", CN.get(len(nos), str(len(nos)))))
+    # 其餘則數＝48－已撰稿則數（同目錄所有 drafts 檔的聯集）
+    done = set()
+    for f in drafts_path.parent.glob("drafts_*.json"):
+        done |= {int(k) for k in json.loads(f.read_text(encoding="utf-8"))["cases"]}
+    done |= set(nos)
+    recheck = drafts.get("recheck")
+    rtxt = ("\n\n**附帶複核（本次另加）**：文件最後的「三、附帶複核」列出前兩批修訂稿所有改過的地方（由程式比對新舊版本產生）。"
+            "請逐處判斷修訂後是否正確、有沒有新引入的錯誤；沒有問題的不必逐條回報，只回報有問題的位置，格式同上，位置代號照清單。") if recheck else ""
+    md.append(BRIEF.replace("{N}", CN.get(len(nos), str(len(nos))))
+              .replace("其餘 45 則", f"其餘 {48 - len(done)} 則").replace("{RECHECK}", rtxt))
     md.append("## 二、白話稿")
     md.append("")
     for no in nos:
@@ -177,6 +190,13 @@ def main():
             for q in re.findall(r"「([^「」]+)」", h):
                 if q not in full:
                     own_quotes.append(f"第{no}則提示{i}：「{q}」")
+        md.append("")
+    if recheck:
+        md.append("## 三、附帶複核：前批修訂核對清單")
+        md.append("")
+        md.append("下表由 tools/build_recheck.py 比對修訂前後的稿件 JSON 自動產生，列出全部修改處（句段、註釋、讀法提示）。「位置」代號與前批審查文件相同。")
+        md.append("")
+        md.append((ROOT / recheck).read_text(encoding="utf-8"))
         md.append("")
     md.append("## 附錄：查證欄說明")
     md.append("")
