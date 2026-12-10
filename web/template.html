@@ -182,7 +182,7 @@ body.nobh .bhq{display:none!important}
     <div class="card">
       <div class="label">範圍</div>
       <div class="ranges" id="ranges"></div>
-      <div class="setrow" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px"><div><div class="label" style="margin:0">每回合題數</div><div class="small">1 到所選範圍的則數</div></div>
+      <div class="setrow" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px"><div><div class="label" style="margin:0">每回合題數</div><div class="small" id="cnt-hint"></div></div>
         <div class="stepper"><button id="cnt-minus" aria-label="減少題數">−</button><output id="cnt">10</output><button id="cnt-plus" aria-label="增加題數">＋</button></div></div>
     </div>
     <button class="primary" id="start" disabled>開始</button>
@@ -352,6 +352,7 @@ function rangeSize(){ const [lo,hi] = RANGES[pick.range]; return hi - lo + 1; }
 function setCount(n){
   count = Math.max(1, Math.min(rangeSize(), n));
   $("cnt").textContent = count;
+  $("cnt-hint").textContent = `可選 1～${rangeSize()} 題`;   // Q42＝B：跟著範圍變的具體上限
   $("cnt-minus").disabled = count <= 1; $("cnt-plus").disabled = count >= rangeSize();
   store.set("zk-count", count);
 }

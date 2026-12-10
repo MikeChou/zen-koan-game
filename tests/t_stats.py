@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""瀏覽器測試：匿名使用統計（GoatCounter，Q38）與意見回饋連結（Q37）。
+"""瀏覽器測試：匿名使用統計（GoatCounter，Q38）、意見回饋連結（Q37）、首頁題數提示（Q42）。
 
 - 本機檔案（file://）與其他網址：不載入 GoatCounter、track() 不送出
 - 正式網址 mikechou.github.io（以 Playwright 攔截，改由本機 web/ 提供；gc.zgo.at/count.js 換成假的計數器）：
@@ -65,6 +65,14 @@ with sync_playwright() as p:
     page.click(".game[data-g='locate']"); page.evaluate("setCount(1)"); page.click("#start")
     ok(page.evaluate("window.__ev") is None, "本機檔案：track() 不送出")
     ok(page.locator("script[data-goatcounter]").count() == 0 and not hits, "本機檔案：未載入 GoatCounter、無對外請求")
+    page.goto((WEB / "index.html").as_uri())
+    # 首頁題數提示（Q42＝B）：跟著範圍變
+    hints = []
+    for r in ("0", "1", "2", "3"):
+        page.click(f"#ranges .chip[data-r='{r}']")
+        hints.append(page.inner_text("#cnt-hint"))
+    ok(hints == ["可選 1～48 題", "可選 1～16 題", "可選 1～16 題", "可選 1～16 題"], f"首頁題數提示跟著範圍變（{hints}）")
+    page.click("#ranges .chip[data-r='0']")
     page.goto((WEB / "index.html").as_uri())
     page.click("#about-link")
     a = page.locator("#a-feedback")
