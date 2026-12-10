@@ -8,6 +8,13 @@
 CBETA 授權：Available for non-commercial use when distributed with this header intact.
 本專案為免費、非商業用途。
 
+## 授權
+各部分授權不同，見 `LICENSE`：程式碼 MIT；公案原文 CBETA 非商業；白話解說僅限非商業並註明出處；古畫故宮 CC BY 4.0；字型 Hanazono／OFL。
+
+## 意見回饋與使用統計
+- 意見回饋：Google 表單 https://forms.gle/qURm77PjSyF1qQen7 （關於頁連結）
+- 使用統計：GoatCounter（站名 mikechou，https://mikechou.goatcounter.com）。只在 mikechou.github.io 載入；事件：zen/play/〈遊戲〉、zen/finish/〈遊戲〉、zen/baihua/read、zen/baihua/quiz、zen/baihua/full。測試：`python3 tests/t_stats.py web`
+
 ## 最高原則
 公案原文一律由程式從 CBETA 原文檔取出，不憑記憶撰寫。
 

@@ -21,3 +21,6 @@ t_play.py：手機 390px、桌面 1200px 各玩三種遊戲一回合；中途結
 
 ## t_baihua.py（v0.12 白話，規格 v1.7）
 `python3 tests/t_baihua.py web/index.html [截圖資料夾]` — 原文頁「白話」開關（預設收起、記住、#case-N-baihua 強制展開不改設定）；48 則逐段對照的原文與白話、註釋、讀法提示、「解讀」「待考」標籤與資料一致；全部 211 題作答後「看白話」的句段與註釋對應；連到整則白話並返回同一題；首頁「白話」開／關控制作答中與錯題回顧的「看白話」；關於頁說明；罕見字；390／1200px 無橫向溢出；無 JS 錯誤。
+
+## t_stats.py（意見回饋與匿名統計，Q37、Q38）
+`python3 tests/t_stats.py web` — LICENSE 與字型授權檔存在；本機檔案不載入 GoatCounter、不送事件；以 Playwright 攔截正式網址 mikechou.github.io（改由本機 web/ 提供、count.js 換成假計數器）核對站名與事件 zen/play/*、zen/finish/*、zen/baihua/read|quiz|full；關於頁意見回饋連結、使用統計與 MIT 說明；無 JS 錯誤、不對外送出。
