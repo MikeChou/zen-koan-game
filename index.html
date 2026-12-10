@@ -249,7 +249,12 @@ body.nobh .bhq{display:none!important}
       <h2 style="margin-top:0;font-size:1.15rem">關於</h2>
       <p>本遊戲的公案原文取自 CBETA 電子佛典《<span id="a-title"></span>》（大正新脩大藏經 T48n2005），由程式從原文檔取出，不經改寫。</p>
       <p>「禪師是誰」一題把人物名遮成「□」，「公案定位」少數題目把標題字樣遮成「□」，這是出題方式；其餘文字與原文相同。白話只用於閱讀參考，不影響題目（見下方「白話解說」）。</p>
+      <h3 style="font-size:1rem;margin-bottom:0">意見回饋</h3>
+      <p class="small">發現錯字、白話或註釋不妥、操作問題，或有任何建議，歡迎填寫<a id="a-feedback" href="https://forms.gle/qURm77PjSyF1qQen7" target="_blank" rel="noopener">意見回饋表單</a>（約 2 分鐘，免登入，題目皆選填）。</p>
+      <h3 style="font-size:1rem;margin-bottom:0">使用統計</h3>
+      <p class="small">本網站以 GoatCounter 做匿名使用統計：網頁開啟次數，以及三種遊戲開始與完成、白話被打開的次數。不使用 cookie，不記錄個人身分、分數或作答內容；分數與設定只存在您自己的瀏覽器裡。離線遊玩時不會回報。</p>
       <h3 style="font-size:1rem;margin-bottom:0">來源與授權</h3>
+      <p class="small">程式以 MIT 授權公開於 GitHub（github.com/MikeChou/zen-koan-game）；公案原文、古畫與字型依下列各自的授權。</p>
       <p class="small">發行：<span id="a-dist"></span><br>原檔日期：<span id="a-date"></span><br>授權：<code id="a-avail"></code></p>
       <p class="small">CBETA 原檔僅供非商業使用，散布時須保留原檔標頭。本遊戲免費、非商業。原檔（含標頭）保存在本專案的程式庫中。</p>
       <p class="small">CBETA 線上閱讀：cbetaonline.dila.edu.tw</p>
@@ -310,6 +315,11 @@ const GAMES = {
 const RANGES = [[1,48,"全部 48 則"],[1,16,"第 1–16 則"],[17,32,"第 17–32 則"],[33,48,"第 33–48 則"]];
 const OPTS = 3;
 const store = { get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} } };
+/* 匿名使用統計（GoatCounter，站名 mikechou；Q38）：只在正式網址載入；不用 cookie、不記個人身分與分數；
+   被擋或離線時 track() 什麼都不做，不影響遊戲。事件名稱一律加程式代號前綴 zen/ */
+const STATS_ON = location.hostname === "mikechou.github.io";
+function track(name){ try{ if(STATS_ON && window.goatcounter && goatcounter.count) goatcounter.count({ path: "zen/" + name, title: name, event: true }); }catch(e){} }
+if(STATS_ON){ try{ const s = document.createElement("script"); s.async = true; s.src = "https://gc.zgo.at/count.js"; s.dataset.goatcounter = "https://mikechou.goatcounter.com/count"; document.head.appendChild(s); }catch(e){} }
 let count = Math.max(1, Math.min(48, +store.get("zk-count", 10) || 10));
 let soundOn = store.get("zk-sound", "1") === "1";
 const byNo = Object.fromEntries(DATA.cases.map(c => [c.no, c]));
@@ -498,6 +508,7 @@ function nameOptions(answer, lo, hi){
 function startRound(){
   const [lo,hi] = RANGES[pick.range];
   const g = pick.game;
+  track("play/" + g);
   let items = DATA.games[g].filter(q => q.no>=lo && q.no<=hi);
   // 每則最多一題
   const seen = new Set(); items = shuffle(items).filter(q => !seen.has(q.no) && seen.add(q.no)).slice(0, count);
@@ -586,6 +597,7 @@ function answer(k){
 
 function finish(){
   const total = round.qs.length * 10;
+  if(round.qs.length === round.planned) track("finish/" + round.game);
   $("r-game").textContent = GAMES[round.game].name + "｜" + RANGES[pick.range][2];
   $("r-score").textContent = `${round.score} / ${total}`;
   const n = round.score/10;
@@ -645,16 +657,20 @@ function openCase(n, force){
 $("bh-tg").onclick = () => {
   const on = !(bhRead || bhForce);
   bhRead = on; bhForce = false; store.set("zk-bh-read", on ? "1" : "0");
+  if(on) track("baihua/read");
   renderRead();
   try{ history.replaceState(null, "", "#case-" + readNo); }catch(e){}
 };
 // 作答中／結果頁的「整則白話」連結：打開原文頁並展開白話；「← 返回」回到原來畫面（回合不中斷）
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-bhcase]"); if(!b) return;
+  track("baihua/full");
   const cur = curView(); if(cur && cur !== "read") backTo = cur;
   openCase(+b.dataset.bhcase, "game");
 });
 // 頁首「白話」開關（D-044，仿「音樂」）：控制作答後與錯題回顧的「看白話」；作答中切換立即生效
+// 「看白話」被打開（作答中與錯題回顧）：details 的 toggle 不冒泡，用捕獲階段監聽
+document.addEventListener("toggle", e => { const d = e.target; if(d && d.matches && d.matches("details.bhq") && d.open) track("baihua/quiz"); }, true);
 function renderBhq(){ $("bhq").setAttribute("aria-pressed", bhQuiz); $("bhq").setAttribute("aria-label", "作答後看白話：" + (bhQuiz ? "開" : "關")); document.body.classList.toggle("nobh", !bhQuiz); }
 $("bhq").onclick = () => { bhQuiz = !bhQuiz; store.set("zk-bh-quiz", bhQuiz ? "1" : "0"); renderBhq(); };
 renderBhq();
