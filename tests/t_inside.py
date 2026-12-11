@@ -78,7 +78,7 @@ with sync_playwright() as p:
         # ---- 選類畫面 ----
         pg.click('.game[data-g="inside"]')
         ok(pg.is_visible("#v-cats") and pg.is_disabled("#start"), f"{tag} 點「公案內情」直接進選類畫面")
-        ok(not pg.evaluate("document.body.classList.contains('art')"), f"{tag} 選類頁不顯示古畫背景（素色）")
+        ok(pg.evaluate("document.body.classList.contains('art') && document.body.classList.contains('solid')"), f"{tag} 選類頁有古畫背景、卡片加深（D-066）")
         cats = pg.evaluate("[...document.querySelectorAll('.cat')].map(b=>[b.dataset.cat, b.querySelector('b').textContent, b.querySelector('small').textContent])")
         want = [(c["code"], c["name"], f"本局 {c['total'] // 2} 題（共 {c['total']} 題）") for c in data["cats"]]
         ok([tuple(x) for x in cats] == want, f"{tag} 八類與本局題數 {cats[:2]}")

@@ -147,6 +147,11 @@ body.art .game{background:linear-gradient(160deg,color-mix(in srgb,var(--gc) 16%
 body.art .game[aria-pressed=true]{background:color-mix(in srgb,var(--gc) 26%,rgba(255,255,255,.55))}
 body.art .stepper button,body.art .soft-btn{background:rgba(255,255,255,.6)}
 body.art .ranges{background:rgba(255,255,255,.3);border-color:rgba(232,214,196,.75)}
+/* 文字多的畫面（作答、原文、關於、選類）：背景照樣顯示，但卡片較不透明、背景薄紗略深（D-066） */
+body.art.solid #bg::after{background:linear-gradient(rgba(255,249,242,.86) 0,rgba(255,249,242,.72) 150px,rgba(255,249,242,.72) 100%)}
+body.art.solid .card{background:rgba(255,255,255,.9);border-color:var(--line)}
+body.art.solid #v-quiz > .card:first-child{background:rgba(255,249,242,.85);border-radius:14px;padding:10px 14px 4px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body.art.solid .soft-btn{background:#fff}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body.art .card{background:rgba(255,255,255,.8)}body.art .game{background:rgba(255,255,255,.75)}}
 .cut{color:var(--muted);letter-spacing:.05em}
 .credits{margin:6px 0 0;padding-left:1.2em}
@@ -314,6 +319,7 @@ body[data-game=inside] .qtext{font-family:var(--sans);font-size:clamp(1.12rem,3.
       <ul class="small credits" id="a-art"></ul>
     </div>
   </section>
+  <p class="credit" id="page-credit" hidden></p>
 </div>
 
 <script>
@@ -335,7 +341,7 @@ const ART = {
 };
 const ART_ALL = [ART.tall[0], ART.tall[1], ART.tall[2], ART.wide[1], ART.wide[2]];
 const tallMQ = window.matchMedia("(max-aspect-ratio: 1/1)");
-let artNow = null;
+let artNow = null, artView = null;
 function pickArt(){
   const list = tallMQ.matches ? ART.tall : ART.wide;
   const choices = list.length > 1 ? list.filter(a => a !== artNow) : list;
@@ -343,7 +349,7 @@ function pickArt(){
   const bg = $("bg");
   bg.style.backgroundImage = `url("${artNow.src}")`; bg.style.backgroundPosition = artNow.pos;
   const html = `背景：${esc(artNow.short)}．國立故宮博物院 CC BY 4.0（<button type="button" class="to-about">出處</button>）`;
-  $("home-credit").innerHTML = $("result-credit").innerHTML = html;
+  $("home-credit").innerHTML = $("result-credit").innerHTML = $("page-credit").innerHTML = html;
 }
 // 轉向時換成適合的畫（直幅／橫幅）
 try{ tallMQ.addEventListener("change", pickArt); }catch(e){ try{ tallMQ.addListener(pickArt); }catch(_){} }
@@ -374,7 +380,12 @@ function withMask(s){ return esc(s).replace(/□+/g, m => `<span class="m">${m}<
 function qHTML(q){ return withMask(q.text) + (q.cut ? `<span class="cut" title="後文省略，作答後可展開原文">……</span>` : ""); }
 function aliasGroup(name){ return DATA.aliases.find(g => g.includes(name)) || [name]; }
 function show(v){ for(const id of ["home","cats","quiz","result","read","about"]) $("v-"+id).hidden = id !== v; window.scrollTo(0,0);
-  document.body.classList.toggle("art", v === "home" || v === "result");
+  // 古畫背景全程顯示、每換一個畫面隨機換一張（AB10，D-066，取代 D-029「只在首頁與結果頁」）；
+  // 作答、原文、關於、選類等文字多的畫面加上 solid，卡片較不透明以保閱讀
+  document.body.classList.add("art");
+  document.body.classList.toggle("solid", v !== "home" && v !== "result");
+  if(v !== artView){ artView = v; pickArt(); }
+  $("page-credit").hidden = v === "home" || v === "result";
   const sub = v === "read" || v === "about" || v === "cats";
   $("read-link").hidden = $("about-link").hidden = sub || v === "quiz";
   $("snd").hidden = $("mus").hidden = $("bhq").hidden = sub;
@@ -689,14 +700,13 @@ function finish(){
   }
   sfx("end");
   $("r-review-card").hidden = ins || !round.wrong.length;   // 公案內情無錯題回顧（D-061）
-  if(ins){ $("r-review").innerHTML = ""; pickArt(); show("result"); return; }
+  if(ins){ $("r-review").innerHTML = ""; show("result"); return; }
   $("r-review").innerHTML = round.wrong.map(w => {
     const right = w.q.options.find(x => x.value === w.q.correct).label;
     return `<li><div class="qtext" style="font-size:1.05rem">${qHTML(w.q)}</div>
       <div class="small">你選：${esc(w.chose)}　正解：<b style="color:var(--hit)">${esc(right)}</b></div>
       <details class="src"><summary>展開原文</summary>${srcHTML(w.q.no)}</details>
       <details class="src bhq"><summary>看白話</summary>${bhQuizHTML(w.q)}</details></li>`; }).join("");
-  pickArt();
   show("result");
 }
 

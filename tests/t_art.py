@@ -1,5 +1,5 @@
 """古圖背景測試（v0.9，D-029）：用法 python3 tests/t_art.py web/index.html
-檢查：首頁與結果頁顯示全頁淡化背景、答題／原文／關於頁不顯示；直式螢幕用直幅畫、橫式用橫幅畫；背景圖可載入；
+檢查：全部畫面都顯示全頁淡化背景，且每換一個畫面換一張（D-066）；直式螢幕用直幅畫、橫式用橫幅畫；背景圖可載入；
 圖說；關於頁五條故宮出處逐字；「出處」連到關於頁並可返回；390／1200px 無橫向溢出；無 JS 錯誤。"""
 import sys
 from pathlib import Path
@@ -36,18 +36,21 @@ with sync_playwright() as p:
             check(not pg.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{w} 首頁橫向溢出")
             if rep < 2:
                 pg.click(".game[data-g=locate]"); pg.evaluate("setCount(1)"); pg.click("#start"); pg.wait_for_timeout(450)
-                check(not bg_on(pg), f"{w} 答題頁不應有背景")
+                check(bg_on(pg) and bg_src(pg) != s and bg_src(pg) in pool, f"{w} 答題頁應有背景且換了一張")
+                check(pg.evaluate("document.body.classList.contains('solid')") and pg.is_visible("#page-credit"), f"{w} 答題頁卡片加深、有圖說")
+                s2 = bg_src(pg)
                 pg.click("#q-opts button >> nth=0"); pg.click("#next"); pg.wait_for_timeout(450)
                 check(bg_on(pg), f"{w} 結果頁未顯示背景")
-                check(bg_src(pg) in pool, f"{w} 結果頁背景用錯直橫")
+                check(bg_src(pg) in pool and bg_src(pg) != s2, f"{w} 結果頁背景用錯直橫或沒換")
+                check(not pg.evaluate("document.body.classList.contains('solid')") and not pg.is_visible("#page-credit"), f"{w} 結果頁卡片半透明、用自己的圖說")
                 check(not pg.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{w} 結果頁橫向溢出")
                 pg.click("#result-credit .to-about"); pg.wait_for_timeout(450)
                 check(pg.is_visible("#v-about"), f"{w} 出處未開啟關於頁")
-                check(not bg_on(pg), f"{w} 關於頁不應有背景")
+                check(bg_on(pg), f"{w} 關於頁應有背景")
                 items = pg.eval_on_selector_all("#a-art li", "ls=>ls.map(l=>l.textContent)")
                 check(items == [c + "。" + NPM for c in CREDITS], f"{w} 出處文字不符：{items}")
                 pg.click("#back"); check(pg.is_visible("#v-result"), f"{w} 返回未回結果頁")
-                pg.click("#read-link"); pg.wait_for_timeout(450); check(not bg_on(pg), f"{w} 原文頁不應有背景")
+                pg.click("#read-link"); pg.wait_for_timeout(450); check(bg_on(pg), f"{w} 原文頁應有背景")
             pg.close()
         check(len(seen) >= 2, f"{w} 背景未輪替：{seen}")
     # 「禪師是誰」長題截取（D-030）：題目 ≤ 80 字，截斷題顯示「……」，全文可在作答後展開
