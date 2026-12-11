@@ -67,6 +67,15 @@ nav{display:flex;gap:10px;align-items:center}
 .chip{border:0;background:none;padding:6px 14px;border-radius:999px;font-size:.92rem;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--accent);color:#fff}
 @media (max-width:520px){.ranges{border-radius:14px}.chip{padding:6px 10px;font-size:.86rem}}
+/* 設定卡：範圍在左、每回合題數在右（AB9）；窄螢幕範圍改兩欄、題數按鈕縮小 */
+.sets{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 18px;align-items:start}
+.setcnt{display:flex;flex-direction:column;align-items:center;text-align:center;border-left:1px solid var(--line);padding-left:18px}
+.setcnt .small{margin-top:4px;white-space:nowrap}
+@media (max-width:520px){.sets{gap:10px 12px}.setcnt{padding-left:12px}.ranges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.chip{padding:6px 4px;text-align:center}
+  .ranges{gap:4px;padding:4px}
+  .setcnt .stepper{gap:4px}.setcnt .stepper button{width:34px;height:34px;font-size:1.05rem}.setcnt .stepper output{min-width:1.9em;font-size:1.3rem}}
+@media (max-width:400px){.chip{font-size:.78rem;padding:6px 1px;letter-spacing:-.02em}.setcnt{padding-left:10px}.setcnt .label{font-size:.9rem}
+  .setcnt .stepper button{width:30px;height:30px}.setcnt .stepper output{min-width:1.6em;font-size:1.2rem}.setcnt .small{font-size:.78rem}}
 .setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .stepper{display:flex;align-items:center;gap:8px}
 .stepper button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:1.2rem;color:var(--accent-d)}
@@ -194,10 +203,13 @@ body[data-game=inside] .qtext{font-family:var(--sans);font-size:clamp(1.12rem,3.
     </div>
     <div class="games" id="games"></div>
     <div class="card">
-      <div class="label">範圍 <span class="small" style="font-weight:400">（前三種遊戲適用）</span></div>
-      <div class="ranges" id="ranges"></div>
-      <div class="setrow" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px"><div><div class="label" style="margin:0">每回合題數</div><div class="small" id="cnt-hint"></div></div>
-        <div class="stepper"><button id="cnt-minus" aria-label="減少題數">−</button><output id="cnt">10</output><button id="cnt-plus" aria-label="增加題數">＋</button></div></div>
+      <p class="small" style="margin:0 0 10px">以下設定用於前三種遊戲</p>
+      <div class="sets">
+        <div><div class="label">範圍</div><div class="ranges" id="ranges"></div></div>
+        <div class="setcnt"><div class="label">每回合題數</div>
+          <div class="stepper"><button id="cnt-minus" aria-label="減少題數">−</button><output id="cnt">10</output><button id="cnt-plus" aria-label="增加題數">＋</button></div>
+          <div class="small" id="cnt-hint"></div></div>
+      </div>
     </div>
     <button class="primary" id="start" disabled>開始</button>
     <p class="credit" id="home-credit"></p>

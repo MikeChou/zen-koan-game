@@ -69,6 +69,9 @@ with sync_playwright() as p:
         ok(names == ["公案定位", "禪師是誰", "頌與本則配對", "公案內情"] and ys[0] == ys[1] and ys[2] == ys[3] and ys[2] > ys[0],
            f"{tag} 首頁四鈕兩列 {names} {ys}")
         ok(not over(), f"{tag} 首頁無橫向溢出")
+        lay = pg.evaluate("""(() => { const r = document.getElementById('ranges').getBoundingClientRect(), c = document.getElementById('cnt').getBoundingClientRect();
+            return [c.left >= r.right, [...document.querySelectorAll('.chip')].every(x => x.scrollWidth <= x.clientWidth)]; })()""")
+        ok(lay == [True, True], f"{tag} 每回合題數在範圍右邊、範圍按鈕文字不溢出 {lay}")
         if shots:
             pg.screenshot(path=str(shots / f"inside_{tag}_home.png"), full_page=True)
         ls0 = pg.evaluate("JSON.stringify(Object.assign({}, localStorage))")
