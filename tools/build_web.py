@@ -238,11 +238,27 @@ def main():
         q["bh"] = {"part": "verse", "segs": idx, "notes": note_ids(no, "verse", idx)}
     payload["baihua"] = {"version": bh_src["version"], "date": bh_src["date"], "cases": baihua}
 
+    # ---------- 公案內情（規格 v1.9 §6B）：由 tools/build_inside.py 自題庫 xlsx 產生，此處只讀入並再核對 ----------
+    ins = load("inside/inside_wumenguan.json")
+    want = {"people": 10, "animals": 8, "places": 8, "objects": 8, "stories": 12, "words": 12, "lineage": 10, "trivia": 20}
+    check([c["code"] for c in ins["cats"]] == list(want), "公案內情：類別或順序不符")
+    for code, k in want.items():
+        check(sum(1 for x in ins["items"] if x["cat"] == code) == k, f"公案內情：{code} 題數不是 {k}")
+    check(len({x["id"] for x in ins["items"]}) == 88, "公案內情：題號不是 88 個不重複")
+    for x in ins["items"]:
+        check(len(x["o"]) == 4 and len(set(x["o"])) == 4 and 0 <= x["a"] <= 3, f"公案內情 {x['id']}：選項或正解不符")
+        check(bool(x["q"].strip()) and bool(x["n"].strip()), f"公案內情 {x['id']}：題目或知識補充空白")
+        check("no" not in x or 1 <= x["no"] <= 48, f"公案內情 {x['id']}：對應則號不在 1～48")
+    payload["inside"] = {"version": ins["version"], "cats": ins["cats"],
+                         "items": [{k: x[k] for k in ("id", "cat", "q", "o", "a", "n", "no") if k in x} for x in ins["items"]]}
+
     rare = json.loads((ROOT / "web" / "fonts" / "rare.json").read_text(encoding="utf-8"))
     used = {ch for c in cases["cases"] for k in ("title", "case", "comment", "verse") for ch in c[k] if ord(ch) > 0xFFFF}
     # 白話、註釋、讀法提示用到的罕見字也必須在字型中（規格 v1.7 §6.7）
     bh_text = json.dumps(baihua, ensure_ascii=False)
     used |= {ch for ch in bh_text if ord(ch) > 0xFFFF}
+    # 公案內情題庫的罕見字也必須在字型中（規格 v1.9 §6.7）
+    used |= {ch for ch in json.dumps(payload["inside"], ensure_ascii=False) if ord(ch) > 0xFFFF}
     covered = set("".join(f["chars"] for f in rare["files"]))
     check(used <= covered, f"罕見字字型缺字：{sorted(used - covered)}")
     css = "".join(
@@ -272,7 +288,8 @@ def main():
     (ROOT / "web" / "sw.js").write_text(sw, encoding="utf-8")
 
     print(f"build_web: {checks - len(fails)}/{checks} 通過；"
-          f"定位 {len(locate)} 題（遮字 {sum(q['masked'] for q in locate)}）、禪師 {len(who)}、頌 {len(verse)}")
+          f"定位 {len(locate)} 題（遮字 {sum(q['masked'] for q in locate)}）、禪師 {len(who)}、頌 {len(verse)}、"
+          f"公案內情 {len(payload['inside']['items'])}")
     for f in fails:
         print("  失敗：", f)
     return 1 if fails else 0

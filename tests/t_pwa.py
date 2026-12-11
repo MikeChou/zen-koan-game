@@ -39,7 +39,7 @@ with sync_playwright() as p:
     pg.click("#insthelpx"); check(not pg.is_visible("#insthelp"), "安裝說明關不掉")
     # 離線
     ctx.set_offline(True); pg.reload(); pg.wait_for_timeout(1000)
-    check(pg.title().startswith("禪學公案遊戲") and pg.locator(".game").count() == 3, "離線重新載入失敗")
+    check(pg.title().startswith("禪學公案遊戲") and pg.locator(".game").count() == 4, "離線重新載入失敗")
     nat = pg.evaluate("(()=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth);i.onerror=()=>r(0);i.src=artNow.src;}))()")
     check(nat > 1000, "離線時背景圖無法顯示")
     pg.click(".game[data-g=locate]"); pg.click("#start"); pg.wait_for_timeout(200)

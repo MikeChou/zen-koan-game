@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>禪學公案遊戲｜無門關</title>
-<meta name="claude:search" content="《無門關》四十八則公案的問答小遊戲，有公案定位、禪師是誰、頌與本則配對三種玩法。三選一、題數可自訂，有音效，作答後可展開該則原文，另有原文閱讀頁。暖米白底與淡橘粉光暈、白色卡片、赭橘色主按鈕，三種遊戲各用珊瑚橘、霧藍、玫瑰粉，題目用明體。">
+<meta name="claude:search" content="《無門關》四十八則公案的問答小遊戲，有公案定位、禪師是誰、頌與本則配對三種原文玩法（三選一、題數可自訂），以及八類知識問答「公案內情」（四選一、每局抽一半題目、作答後有知識補充）。有音效，作答後可展開該則原文，另有原文閱讀頁。暖米白底與淡橘粉光暈、白色卡片、赭橘色主按鈕，三種遊戲各用珊瑚橘、霧藍、玫瑰粉，題目用明體。">
 <style>
 /*__FONTS__*/
 /* 配色與元件比照「聖經學習遊戲」v0.7.1：暖米白底與淡橘粉光暈、白卡片、赭橘主色按鈕（立體底影）、
@@ -15,7 +15,7 @@
   --paper:#FFF9F2; --card:#FFFFFF; --ink:#3D3029; --muted:#7D6B60; --line:#F0E3D5;
   --accent:#BF5E35; --accent-d:#A04B29; --accent-soft:#FBE7DA;
   --hit:#3F9468; --miss:#C25A52;
-  --s1:#E0916A; --s2:#6FA3CC; --s6:#D3869F;
+  --s1:#E0916A; --s2:#6FA3CC; --s6:#D3869F; --s4:#7FAE8A;
   --c:var(--s2);
   --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,"ZKRare",sans-serif;
   --serif:"Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Songti TC","PMingLiU","MingLiU-ExtB","MingLiU_HKSCS-ExtB","ZKRare",serif;
@@ -23,6 +23,7 @@
 body[data-game=locate]{--c:var(--s1)}
 body[data-game=who]{--c:var(--s2)}
 body[data-game=verse]{--c:var(--s6)}
+body[data-game=inside]{--c:var(--s4)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -54,9 +55,9 @@ nav{display:flex;gap:10px;align-items:center}
 .intro{margin:0;font-family:var(--serif);font-size:1.15rem;background:linear-gradient(90deg,#C9744C,#C46F8A 60%,#8F79B8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .small{font-size:.86rem;color:var(--muted)}
 .label{font-weight:700;margin-bottom:8px}
-.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}   /* 四種遊戲：兩列、每列兩個（規格 v1.9 §6.0） */
 .game{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:linear-gradient(160deg,color-mix(in srgb,var(--gc) 10%,#fff),#fff 70%);border:1px solid color-mix(in srgb,var(--gc) 25%,#fff);border-top:4px solid var(--gc);border-radius:16px;padding:14px 14px 12px;box-shadow:0 6px 18px rgba(120,70,20,.07);transition:transform .12s,box-shadow .12s}
-.game[data-g=locate]{--gc:var(--s1)}.game[data-g=who]{--gc:var(--s2)}.game[data-g=verse]{--gc:var(--s6)}
+.game[data-g=locate]{--gc:var(--s1)}.game[data-g=who]{--gc:var(--s2)}.game[data-g=verse]{--gc:var(--s6)}.game[data-g=inside]{--gc:var(--s4)}
 .game:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(120,70,20,.12)}
 .game b{font-family:var(--serif);font-size:1.3rem;font-weight:500}
 .game small{color:var(--muted);font-size:.85rem;line-height:1.45}
@@ -156,6 +157,19 @@ body.art .ranges{background:rgba(255,255,255,.3);border-color:rgba(232,214,196,.
 .bhlink{border:0;background:none;padding:6px 0 0;color:var(--accent-d);font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:.92rem;text-align:left}
 details.src.bhq summary{color:var(--accent-d);font-weight:700}
 body.nobh .bhq{display:none!important}
+/* 公案內情（規格 v1.9 §6B）：選類畫面兩欄四列；作答後知識補充 */
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.cat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:linear-gradient(160deg,color-mix(in srgb,var(--s4) 12%,#fff),#fff 70%);border:1px solid color-mix(in srgb,var(--s4) 28%,#fff);border-left:5px solid var(--s4);border-radius:14px;padding:12px 14px;box-shadow:0 4px 14px rgba(120,70,20,.06);transition:transform .12s,box-shadow .12s}
+.cat:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(120,70,20,.1)}
+.cat b{font-family:var(--serif);font-size:1.15rem;font-weight:500}
+.cat small{color:var(--muted);font-size:.84rem;font-variant-numeric:tabular-nums}
+@media (max-width:400px){.cat{padding:10px 10px}.cat b{font-size:1.02rem}.cat small{font-size:.78rem}}
+@media (max-width:420px){.row .primary,.row .soft-btn{padding:11px 6px;letter-spacing:.02em;white-space:nowrap}}
+.inote{font-size:.8rem;color:var(--muted);line-height:1.5;margin:14px 0 0;text-align:center}
+.kb{margin-top:14px;padding:10px 14px 12px;background:color-mix(in srgb,var(--s4) 10%,#fff);border-left:4px solid var(--s4);border-radius:0 10px 10px 0}
+.kb b{display:block;font-size:.9rem;color:color-mix(in srgb,var(--s4) 60%,var(--ink));margin-bottom:2px}
+.kb p{margin:0;font-size:.98rem;line-height:1.75}
+body[data-game=inside] .qtext{font-family:var(--sans);font-size:clamp(1.12rem,3.2vw,1.35rem);font-weight:600;line-height:1.6;white-space:normal;word-break:normal}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -175,18 +189,25 @@ body.nobh .bhq{display:none!important}
 
   <section id="v-home">
     <div class="card">
-      <p class="intro">《無門關》四十八則，用三種小遊戲熟悉公案的出處、人物與頌。</p>
-      <p class="small" style="margin:6px 0 0">題目全部取自原文。三選一，每題 10 分，題數可自訂。</p>
+      <p class="intro">《無門關》四十八則，用四種小遊戲熟悉公案的出處、人物、頌與背後的故事。</p>
+      <p class="small" style="margin:6px 0 0">前三種題目全部取自原文，三選一，題數可自訂；「公案內情」是八類知識問答，四選一，每局隨機抽題。每題 10 分。</p>
     </div>
     <div class="games" id="games"></div>
     <div class="card">
-      <div class="label">範圍</div>
+      <div class="label">範圍 <span class="small" style="font-weight:400">（前三種遊戲適用）</span></div>
       <div class="ranges" id="ranges"></div>
       <div class="setrow" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px"><div><div class="label" style="margin:0">每回合題數</div><div class="small" id="cnt-hint"></div></div>
         <div class="stepper"><button id="cnt-minus" aria-label="減少題數">−</button><output id="cnt">10</output><button id="cnt-plus" aria-label="增加題數">＋</button></div></div>
     </div>
     <button class="primary" id="start" disabled>開始</button>
     <p class="credit" id="home-credit"></p>
+  </section>
+
+  <section id="v-cats" hidden>
+    <div class="card"><p class="intro">公案內情</p>
+      <p class="small" style="margin:6px 0 0">選一類開始，每局從該類隨機抽一半題目。四選一，作答後會看到知識補充。</p></div>
+    <div class="cats" id="cats"></div>
+    <p class="inote" id="i-note"></p>
   </section>
 
   <section id="v-quiz" hidden>
@@ -201,6 +222,8 @@ body.nobh .bhq{display:none!important}
       <div class="fb" id="q-fb"></div>
       <details class="src" id="q-src" hidden><summary>展開這一則原文</summary><div id="q-src-body"></div></details>
       <details class="src bhq" id="q-bh" hidden><summary>看白話</summary><div id="q-bh-body"></div></details>
+      <div class="kb" id="q-kb" hidden><b>知識補充</b><p id="q-kb-text"></p></div>
+      <button type="button" class="bhlink" id="q-read" hidden></button>
       <button class="primary wait" id="next">下一題</button>
     </div>
   </section>
@@ -217,6 +240,7 @@ body.nobh .bhq{display:none!important}
     </div>
     <div class="row">
       <button class="soft-btn" id="to-home">回首頁</button>
+      <button class="soft-btn" id="to-cats" hidden>換一類</button>
       <button class="primary" id="again">再玩一回</button>
     </div>
     <p class="credit" id="result-credit"></p>
@@ -243,11 +267,15 @@ body.nobh .bhq{display:none!important}
     <div class="card about">
       <h2 style="margin-top:0;font-size:1.15rem">關於</h2>
       <p>本遊戲的公案原文取自 CBETA 電子佛典《<span id="a-title"></span>》（大正新脩大藏經 T48n2005），由程式從原文檔取出，不經改寫。</p>
-      <p>「禪師是誰」一題把人物名遮成「□」，「公案定位」少數題目把標題字樣遮成「□」，這是出題方式；其餘文字與原文相同。白話只用於閱讀參考，不影響題目（見下方「白話解說」）。</p>
+      <p>公案定位、禪師是誰、頌與本則配對三種遊戲的題目只用原文。「禪師是誰」一題把人物名遮成「□」，「公案定位」少數題目把標題字樣遮成「□」，這是出題方式；其餘文字與原文相同。白話只用於閱讀參考，不影響題目（見下方「白話解說」）。</p>
+      <h3 style="font-size:1rem;margin-bottom:0">公案內情</h3>
+      <p class="small">「公案內情」是八類知識問答：人物圖鑑、動物圖鑑、地點地圖、器物百科、奇聞故事、禪語詞典、人物與傳承、冷知識挑戰，共 88 題。每局從所選的一類隨機抽一半題目，四選一，作答後顯示知識補充；題目若對應某一則公案，可點連結讀該則原文，按右上方「← 返回」回到原題。</p>
+      <p class="small">這個遊戲和前三種不同：題目與知識補充是白話寫成的知識題，也用到《景德傳燈錄》等燈錄的人物資料。題目最初由另一個 AI 發想，再由 Claude 逐題檢驗並修訂（題庫 v<span id="a-insver"></span>）；修訂時寫進題目與補充的原文引句，都以程式比對 CBETA《無門關》（T48n2005）與《景德傳燈錄》（T51n2076）。未經人類專家審定，僅供參考，以原文為準。</p>
+      <p class="small">本遊戲不記錄錯題與分數：結果頁只顯示這一局的得分，不會存起來。</p>
       <h3 style="font-size:1rem;margin-bottom:0">意見回饋</h3>
       <p class="small">發現錯字、白話或註釋不妥、操作問題，或有任何建議，歡迎填寫<a id="a-feedback" href="https://forms.gle/qURm77PjSyF1qQen7" target="_blank" rel="noopener">意見回饋表單</a>（約 2 分鐘，免登入，題目皆選填）。</p>
       <h3 style="font-size:1rem;margin-bottom:0">使用統計</h3>
-      <p class="small">本網站以 GoatCounter 做匿名使用統計：網頁開啟次數，以及三種遊戲開始與完成、白話被打開的次數。不使用 cookie，不記錄個人身分、分數或作答內容；分數與設定只存在您自己的瀏覽器裡。離線遊玩時不會回報。</p>
+      <p class="small">本網站以 GoatCounter 做匿名使用統計：網頁開啟次數，以及四種遊戲（公案內情分類別）開始與完成、白話被打開的次數。不使用 cookie，不記錄個人身分、分數或作答內容；分數與設定只存在您自己的瀏覽器裡。離線遊玩時不會回報。</p>
       <h3 style="font-size:1rem;margin-bottom:0">來源與授權</h3>
       <p class="small">程式以 MIT 授權公開於 GitHub（github.com/MikeChou/zen-koan-game）；公案原文、古畫與字型依下列各自的授權。</p>
       <p class="small">發行：<span id="a-dist"></span><br>原檔日期：<span id="a-date"></span><br>授權：<code id="a-avail"></code></p>
@@ -305,7 +333,8 @@ try{ tallMQ.addEventListener("change", pickArt); }catch(e){ try{ tallMQ.addListe
 const GAMES = {
   locate: {name:"公案定位", desc:"看一句原文，選出是哪一則", ask:"這句出自哪一則？"},
   who:    {name:"禪師是誰", desc:"看原文，選出被遮住的人物", ask:"「□」處是誰？"},
-  verse:  {name:"頌與本則配對", desc:"看一首頌，選出對應的公案", ask:"這首頌屬於哪一則？"}
+  verse:  {name:"頌與本則配對", desc:"看一首頌，選出對應的公案", ask:"這首頌屬於哪一則？"},
+  inside: {name:"公案內情", desc:"人物、動物、器物、典故等八類知識，四選一"}
 };
 const RANGES = [[1,48,"全部 48 則"],[1,16,"第 1–16 則"],[17,32,"第 17–32 則"],[33,48,"第 33–48 則"]];
 const OPTS = 3;
@@ -327,11 +356,13 @@ function withMask(s){ return esc(s).replace(/□+/g, m => `<span class="m">${m}<
 // 「禪師是誰」長題只取本則開頭幾句（D-030），以「……」標示後面省略；作答後可展開全文
 function qHTML(q){ return withMask(q.text) + (q.cut ? `<span class="cut" title="後文省略，作答後可展開原文">……</span>` : ""); }
 function aliasGroup(name){ return DATA.aliases.find(g => g.includes(name)) || [name]; }
-function show(v){ for(const id of ["home","quiz","result","read","about"]) $("v-"+id).hidden = id !== v; window.scrollTo(0,0);
+function show(v){ for(const id of ["home","cats","quiz","result","read","about"]) $("v-"+id).hidden = id !== v; window.scrollTo(0,0);
   document.body.classList.toggle("art", v === "home" || v === "result");
-  const sub = v === "read" || v === "about";
+  const sub = v === "read" || v === "about" || v === "cats";
   $("read-link").hidden = $("about-link").hidden = sub || v === "quiz";
-  $("snd").hidden = $("mus").hidden = $("bhq").hidden = sub; $("inst").classList.toggle("sub", sub || v === "quiz"); $("back").hidden = !sub;
+  $("snd").hidden = $("mus").hidden = $("bhq").hidden = sub;
+  // 公案內情沒有「看白話」：作答與結果畫面隱藏頁首「白話」開關（規格 v1.9 §6B）
+  if((v === "quiz" || v === "result") && round && round.game === "inside") $("bhq").hidden = true; $("inst").classList.toggle("sub", sub || v === "quiz"); $("back").hidden = !sub;
   $("home-link").classList.toggle("locked", v === "quiz");
   if(v !== "read" && location.hash.startsWith("#case-")){ try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} } }
 
@@ -341,6 +372,7 @@ function buildHome(){
   $("ranges").innerHTML = RANGES.map((r,i) =>
     `<button class="chip" data-r="${i}" aria-pressed="${i===0}">${r[2]}</button>`).join("");
   $("games").onclick = e => { const b = e.target.closest(".game"); if(!b) return;
+    if(b.dataset.g === "inside"){ openCats(); return; }   // 公案內情：直接進選類畫面，不用範圍與題數設定
     pick.game = b.dataset.g; document.body.dataset.game = pick.game; document.querySelectorAll(".game").forEach(x => x.setAttribute("aria-pressed", x===b)); $("start").disabled = false; };
   $("ranges").onclick = e => { const b = e.target.closest(".chip"); if(!b) return;
     pick.range = +b.dataset.r; document.querySelectorAll("#ranges .chip").forEach(x => x.setAttribute("aria-pressed", x===b)); setCount(count); };
@@ -516,6 +548,32 @@ function startRound(){
   show("quiz"); renderQ();
 }
 
+/* ---------- 公案內情（規格 v1.9 §6B；D-060～D-064）：題庫由 tools/build_inside.py 自 xlsx 產生，網頁不改寫。
+   每局＝一類，隨機抽一半題數，題目與選項順序隨機；作答後一定顯示知識補充；不寫入 localStorage、無錯題回顧 ---------- */
+const INS = DATA.inside;
+const INS_NOTE = "題目與知識補充由 AI 撰寫並經程式比對原典，僅供參考，以原文為準。";
+const insCat = code => INS.cats.find(c => c.code === code);
+const insHalf = c => Math.floor(c.total / 2);
+function openCats(){
+  backTo = "home";
+  document.body.dataset.game = "inside";
+  $("cats").innerHTML = INS.cats.map(c => `<button class="cat" data-cat="${c.code}"><b>${esc(c.name)}</b><small>本局 ${insHalf(c)} 題（共 ${c.total} 題）</small></button>`).join("");
+  show("cats");
+}
+function startInside(code){
+  const c = insCat(code), n = insHalf(c);
+  track("play/inside-" + code);
+  const pool = shuffle(INS.items.filter(x => x.cat === code)).slice(0, n);
+  round = { game:"inside", cat:code, i:0, score:0, wrong:[], planned:n, qs: pool.map(x => ({
+    ...x, inside:true, correct:x.a,
+    options: shuffle([0,1,2,3]).map(k => ({label:x.o[k], value:k})) })) };
+  document.body.dataset.game = "inside";
+  $("q-game").textContent = c.name;   // 資訊列只放類名，窄螢幕不換行
+  show("quiz"); renderQ();
+}
+$("cats").onclick = e => { const b = e.target.closest(".cat"); if(b) startInside(b.dataset.cat); };
+$("i-note").textContent = INS_NOTE;
+
 function srcHTML(no){
   const c = byNo[no];
   return `<h3>第${no}則　${esc(c.title)}</h3><p>${esc(c.case)}</p><h3>無門曰</h3><p>${esc(c.comment.replace(/^無門曰：/,""))}</p><h3>頌</h3><p>${esc(c.verse)}</p>`;
@@ -566,9 +624,10 @@ function renderQ(){
   const q = round.qs[round.i];
   $("q-count").textContent = `第 ${round.i+1} / ${round.qs.length} 題　${round.score} 分`;
   $("q-prog").style.width = (round.i / round.qs.length * 100) + "%";
-  $("q-ask").textContent = GAMES[round.game].ask + (q.masked ? "（□ 是遮住的標題字，以免直接看出答案）" : "");
-  $("q-text").innerHTML = qHTML(q);
-  $("q-opts").innerHTML = q.options.map((o,k) => `<button class="opt" data-k="${k}"><i>${"ABC"[k]}</i><span>${esc(o.label)}</span></button>`).join("");
+  $("q-ask").textContent = q.inside ? `本局 ${round.qs.length} 題` : GAMES[round.game].ask + (q.masked ? "（□ 是遮住的標題字，以免直接看出答案）" : "");
+  $("q-text").innerHTML = q.inside ? esc(q.q) : qHTML(q);
+  $("q-opts").innerHTML = q.options.map((o,k) => `<button class="opt" data-k="${k}"><i>${"ABCD"[k]}</i><span>${esc(o.label)}</span></button>`).join("");
+  $("q-kb").hidden = true; $("q-read").hidden = true;
   $("q-fb").textContent = ""; $("q-fb").className = "fb";
   $("q-src").hidden = true; $("q-src").open = false;
   $("q-bh").hidden = true; $("q-bh").open = false; $("q-bh-body").innerHTML = "";
@@ -582,29 +641,38 @@ function answer(k){
   const okIdx = q.options.findIndex(x => x.value === q.correct);
   btns[okIdx].classList.add("ok");
   if(o.value === q.correct){ sfx("ok"); round.score += 10; $("q-fb").textContent = "答對了！+10"; $("q-fb").className = "fb ok"; }
-  else { sfx("no"); btns[k].classList.add("no"); round.wrong.push({q, chose:o.label}); $("q-fb").textContent = "答錯了。正解：" + q.options[okIdx].label; $("q-fb").className = "fb no"; }
+  else { sfx("no"); btns[k].classList.add("no"); round.wrong.push({q, chose:o.label}); $("q-fb").textContent = "答錯了。正解：" + (q.inside ? "ABCD" : "ABC")[okIdx] + "　" + q.options[okIdx].label; $("q-fb").className = "fb no"; }
   $("q-count").textContent = `第 ${round.i+1} / ${round.qs.length} 題　${round.score} 分`;
   $("q-prog").style.width = ((round.i+1) / round.qs.length * 100) + "%";
-  $("q-src-body").innerHTML = srcHTML(q.no); $("q-src").hidden = false;
-  $("q-bh-body").innerHTML = bhQuizHTML(q); $("q-bh").hidden = false;   // 白話「關」時以 body.nobh 隱藏（D-042、D-044）
+  if(q.inside){
+    // 公案內情：一定顯示知識補充（D-057）；對應單一一則時附原文連結（D-064）
+    $("q-kb-text").textContent = q.n; $("q-kb").hidden = false;
+    if(q.no){ $("q-read").dataset.readcase = q.no; $("q-read").textContent = `讀第${q.no}則〈${byNo[q.no].title}〉原文 →`; $("q-read").hidden = false; }
+  } else {
+    $("q-src-body").innerHTML = srcHTML(q.no); $("q-src").hidden = false;
+    $("q-bh-body").innerHTML = bhQuizHTML(q); $("q-bh").hidden = false;   // 白話「關」時以 body.nobh 隱藏（D-042、D-044）
+  }
   $("next").textContent = round.i === round.qs.length-1 ? "看結果" : "下一題";
   $("next").classList.remove("wait"); round.answered = true; $("next").focus();
 }
 
 function finish(){
   const total = round.qs.length * 10;
-  if(round.qs.length === round.planned) track("finish/" + round.game);
-  $("r-game").textContent = GAMES[round.game].name + "｜" + RANGES[pick.range][2];
+  const ins = round.game === "inside";
+  if(round.qs.length === round.planned) track("finish/" + (ins ? "inside-" + round.cat : round.game));
+  $("r-game").textContent = ins ? "公案內情｜" + insCat(round.cat).name : GAMES[round.game].name + "｜" + RANGES[pick.range][2];
+  $("to-cats").hidden = !ins; $("again").textContent = ins ? "再玩這一類" : "再玩一回";
   $("r-score").textContent = `${round.score} / ${total}`;
   const n = round.score/10;
   $("r-msg").textContent = n === round.qs.length ? "全部答對！" : `答對 ${n} 題，答錯 ${round.wrong.length} 題`;
-  if(round.qs.length === round.planned){
+  if(!ins && round.qs.length === round.planned){   // 公案內情不記最佳分數（D-061）
     const key = `zk-best-${round.game}-${pick.range}-${round.planned}`; const best = +store.get(key, 0);
     if(round.score > best) store.set(key, round.score);
     $("r-msg").textContent += `　此設定最佳 ${Math.max(best, round.score)}`;
   }
   sfx("end");
-  $("r-review-card").hidden = !round.wrong.length;
+  $("r-review-card").hidden = ins || !round.wrong.length;   // 公案內情無錯題回顧（D-061）
+  if(ins){ $("r-review").innerHTML = ""; pickArt(); show("result"); return; }
   $("r-review").innerHTML = round.wrong.map(w => {
     const right = w.q.options.find(x => x.value === w.q.correct).label;
     return `<li><div class="qtext" style="font-size:1.05rem">${qHTML(w.q)}</div>
@@ -623,11 +691,12 @@ $("quit").onclick = () => {
   if(!answered){ show("home"); return; }
   round.qs = round.qs.slice(0, answered); finish();
 };
-$("again").onclick = startRound;
+$("again").onclick = () => round && round.game === "inside" ? startInside(round.cat) : startRound();
+$("to-cats").onclick = openCats;
 $("to-home").onclick = () => show("home");
 $("home-link").onclick = () => show("home");
 let backTo = "home";
-const curView = () => ["home","quiz","result","read"].find(v => !$("v-"+v).hidden);
+const curView = () => ["home","cats","quiz","result","read"].find(v => !$("v-"+v).hidden);
 $("about-link").onclick = () => { const cur = curView(); if(cur) backTo = cur; show("about"); };
 $("read-list").innerHTML = DATA.cases.map(c => `<button data-n="${c.no}"><small>${c.no}</small>${esc(c.title)}</button>`).join("");
 let readNo = 1;
@@ -642,7 +711,8 @@ function renderRead(){
 }
 function openCase(n, force){
   readNo = Math.min(48, Math.max(1, n));
-  bhForce = !!force; bhFromGame = force === "game";
+  // force：true＝#case-N-baihua；"game"＝整則白話（展開白話）；"plain"＝公案內情原文連結（依記住的白話設定，D-064）
+  bhForce = force === true || force === "game"; bhFromGame = force === "game" || force === "plain";
   $("read-nav").hidden = bhFromGame;
   renderRead();
   $("read-prev").disabled = readNo === 1; $("read-next").disabled = readNo === 48;
@@ -663,6 +733,12 @@ document.addEventListener("click", e => {
   track("baihua/full");
   const cur = curView(); if(cur && cur !== "read") backTo = cur;
   openCase(+b.dataset.bhcase, "game");
+});
+// 公案內情作答後的原文連結：打開原文頁、不顯示翻頁按鈕；「← 返回」回到同一題（D-064）
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-readcase]"); if(!b || b.hidden) return;
+  const cur = curView(); if(cur && cur !== "read") backTo = cur;
+  openCase(+b.dataset.readcase, "plain");
 });
 // 頁首「白話」開關（D-044，仿「音樂」）：控制作答後與錯題回顧的「看白話」；作答中切換立即生效
 // 「看白話」被打開（作答中與錯題回顧）：details 的 toggle 不冒泡，用捕獲階段監聽
@@ -694,6 +770,7 @@ buildHome();
 renderSnd();
 music.render();
 $("a-bhver").textContent = `${DATA.baihua.version}，${DATA.baihua.date}`;
+$("a-insver").textContent = INS.version;
 if(!/^#case-\d{1,2}(-baihua)?$/.test(location.hash)) show("home");
 route();
 

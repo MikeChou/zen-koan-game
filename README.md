@@ -9,7 +9,7 @@ CBETA 授權：Available for non-commercial use when distributed with this heade
 本專案為免費、非商業用途。
 
 ## 授權
-各部分授權不同，見 `LICENSE`：程式碼 MIT；公案原文 CBETA 非商業；白話解說僅限非商業並註明出處；古畫故宮 CC BY 4.0；字型 Hanazono／OFL。
+各部分授權不同，見 `LICENSE`：程式碼 MIT；公案原文 CBETA 非商業；白話解說、公案內情題庫僅限非商業並註明出處；古畫故宮 CC BY 4.0；字型 Hanazono／OFL。
 
 ## 意見回饋與使用統計
 - 意見回饋：Google 表單 https://forms.gle/qURm77PjSyF1qQen7 （關於頁連結）

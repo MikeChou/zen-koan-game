@@ -24,3 +24,6 @@ t_play.py：手機 390px、桌面 1200px 各玩三種遊戲一回合；中途結
 
 ## t_stats.py（意見回饋與匿名統計，Q37、Q38）
 `python3 tests/t_stats.py web` — LICENSE 與字型授權檔存在；本機檔案不載入 GoatCounter、不送事件；以 Playwright 攔截正式網址 mikechou.github.io（改由本機 web/ 提供、count.js 換成假計數器）核對站名與事件 zen/play/*、zen/finish/*、zen/baihua/read|quiz|full；關於頁意見回饋連結、使用統計與 MIT 說明；無 JS 錯誤、不對外送出。
+
+## t_inside.py（v0.13 公案內情，規格 v1.9）
+`python3 tests/t_inside.py web/index.html [截圖資料夾]` — 首頁四鈕兩列；選類畫面八類、本局題數、兩欄、免責標示、素色、返回；每局抽一半、同局不重複、都屬該類、選項是題庫的四個且正解判定正確、正解位置隨機（8 類 × 200 局）；作答後一定顯示知識補充、對應單一則時有原文連結（不顯示翻頁、返回同一題）、不出現展開原文與看白話、頁首白話開關隱藏；結果頁得分、無最佳分數與錯題回顧、換一類／再玩這一類、三按鈕不換行；中途結束；不寫入 localStorage；統計事件 play／finish/inside-〈類別〉；回到原文遊戲一切照舊；關於頁說明；題庫罕見字可顯示；360／390／1200px 無橫向溢出；無 JS 錯誤。

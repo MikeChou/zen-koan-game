@@ -63,7 +63,7 @@ with sync_playwright() as p:
         ok(pg.locator('meta[name="robots"][content="noindex"]').count() == 1, f"{tag} noindex")
         ok(pg.is_disabled("#start"), f"{tag} 未選遊戲時不能開始")
         ys = pg.evaluate("[...document.querySelectorAll('.game')].map(b=>Math.round(b.getBoundingClientRect().top))")
-        ok(len(set(ys)) == 1, f"{tag} 三種遊戲按鈕同一列 {ys}")
+        ok(len(ys) == 4 and ys[0] == ys[1] and ys[2] == ys[3] and ys[2] > ys[0], f"{tag} 四種遊戲按鈕兩列、每列兩個（規格 v1.9） {ys}")
         for g, gname in [("locate", "公案定位"), ("who", "禪師是誰"), ("verse", "頌與本則配對")]:
             pg.click("#home-link")
             pg.click(f'.game[data-g="{g}"]')
