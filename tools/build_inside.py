@@ -53,6 +53,14 @@ def main():
             fails.append(f"{qid}：四個選項有重複")
         if ans not in ("A", "B", "C", "D") or opts["ABCD".index(ans)] != str(q["正確答案"]).strip():
             fails.append(f"{qid}：正解代號與正確答案不符")
+        # 題目不用則號，一律寫該則標題或情節（AB12 使用者要求）；題目中出現的標題不得洩漏答案
+        if re.search(r"第[\d一二三四五六七八九十百]+則", text):
+            fails.append(f"{qid}：題目含則號（應改寫為標題或情節）")
+        right = opts["ABCD".index(ans)] if ans in ("A", "B", "C", "D") else ""
+        pieces = {right} if len(right) <= 1 else {right[i:i + 2] for i in range(len(right) - 1)}
+        for t in titles:
+            if t in text and right and (right in t or t in right or any(p in t for p in pieces)):
+                fails.append(f"{qid}：題目中的標題「{t}」洩漏答案「{right}」")
         ref = str(q["對應公案"] or "").strip()
         no = int(ref) if ref.isdigit() else titles.get(ref)   # 標題寫法照目錄換算；序文、全書、跨兩則 → 無
         if no is not None and not 1 <= no <= 48:

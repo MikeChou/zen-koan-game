@@ -163,6 +163,8 @@ with sync_playwright() as p:
         if w == 390:
             errs = pg.evaluate(LOGIC)
             ok(not errs, f"出題邏輯 8 類 × 200 局（{len(errs)} 項錯誤：{errs[:3]}）")
+            nums = pg.evaluate("DATA.inside.items.filter(x => /第[0-9一二三四五六七八九十百]+則/.test(x.q)).map(x => x.id)")
+            ok(not nums, f"題目不用則號（AB12） {nums}")
             # 罕見字：題庫用到的擴充區字都能以 ZKRare 顯示
             miss = pg.evaluate("""async () => { const t = JSON.stringify(DATA.inside); const chars = [...new Set([...t].filter(c => c.codePointAt(0) > 0xFFFF))];
                 await Promise.all(chars.map(ch => document.fonts.load('20px ZKRare', ch))); return [chars.length, chars.filter(ch => !document.fonts.check('20px ZKRare', ch))]; }""")
