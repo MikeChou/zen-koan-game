@@ -154,9 +154,9 @@ with sync_playwright() as p:
         pg.wait_for_timeout(200)
         check(img_ok(pg, "#read-body .cart img"), f"{w}px：原文頁圖沒有載入")
         box = pg.evaluate("(()=>{const r=document.querySelector('#read-body .cart').getBoundingClientRect(), p=document.querySelector('#read-body').getBoundingClientRect(); return [r.width, document.querySelector('#read-body .cart button').getBoundingClientRect().height, p.width, r.left - p.left, p.right - r.right]})()")
-        # 原文頁圖：卡片內寬的 75%、最寬 480px、置中、4:3（AE5）
-        check(box[0] <= 481 and box[0] <= box[2] * 0.75 + 1 and abs(box[3] - box[4]) < 2 and abs(box[1] / box[0] - 0.75) < 0.02,
-              f"{w}px：原文頁圖尺寸 {box} 不是內寬 75%／最寬 480、置中、4:3")
+        # 原文頁圖：卡片內寬的 56%、最寬 360px、置中、4:3（AE6）
+        check(box[0] <= 361 and box[0] <= box[2] * 0.56 + 1 and abs(box[3] - box[4]) < 2 and abs(box[1] / box[0] - 0.75) < 0.02,
+              f"{w}px：原文頁圖尺寸 {box} 不是內寬 56%／最寬 360、置中、4:3")
         if shots:
             pg.screenshot(path=str(shots / f"read_art_{w}.png"), full_page=True)
         # 放大與關閉
@@ -165,6 +165,8 @@ with sync_playwright() as p:
         check(pg.is_visible("#zoom") and "case-05-l.webp" in pg.get_attribute("#zoom-img", "src"), f"{w}px：點圖沒有放大或不是大圖")
         check(img_ok(pg, "#zoom-img") and pg.evaluate("document.querySelector('#zoom-img').naturalWidth") == 1200, f"{w}px：大圖不是 1200 寬")
         check("點一下關閉" in pg.inner_text("#zoom"), f"{w}px：放大畫面缺「點一下關閉」")
+        zw = pg.evaluate("document.querySelector('#zoom-img').getBoundingClientRect().width")
+        check(zw >= box[0] * 2, f"{w}px：放大圖 {zw:.0f}px 沒有明顯大於原文頁的圖 {box[0]:.0f}px")
         if shots:
             pg.screenshot(path=str(shots / f"zoom_{w}.png"))
         pg.click("#zoom")
