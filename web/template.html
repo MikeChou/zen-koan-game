@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>禪學公案遊戲｜無門關</title>
-<meta name="claude:search" content="《無門關》四十八則公案的問答小遊戲，有公案定位、禪師是誰、頌與本則配對三種原文玩法（三選一、題數可自訂），以及八類知識問答「公案內情」（四選一、每局抽一半題目、作答後有知識補充）。有音效，作答後可展開該則原文，另有原文閱讀頁。暖米白底與淡橘粉光暈、白色卡片、赭橘色主按鈕，三種遊戲各用珊瑚橘、霧藍、玫瑰粉，題目用明體。">
+<meta name="claude:search" content="《無門關》四十八則公案的問答小遊戲，有公案定位、禪師是誰、頌與本則配對三種原文玩法（三選一、題數可自訂），以及八類知識問答「公案內情」（四選一、每局抽一半題目、作答後有知識補充）。有音效，作答後可展開該則原文與看該則的 AI 示意圖，另有原文閱讀頁（每則附一張 AI 示意圖）。暖米白底與淡橘粉光暈、白色卡片、赭橘色主按鈕，三種遊戲各用珊瑚橘、霧藍、玫瑰粉，題目用明體。">
 <style>
 /*__FONTS__*/
 /* 配色與元件比照「聖經學習遊戲」v0.7.1：暖米白底與淡橘粉光暈、白卡片、赭橘主色按鈕（立體底影）、
@@ -184,6 +184,17 @@ body.nobh .bhq{display:none!important}
 .kb b{display:block;font-size:.9rem;color:color-mix(in srgb,var(--s4) 60%,var(--ink));margin-bottom:2px}
 .kb p{margin:0;font-size:.98rem;line-height:1.75}
 body[data-game=inside] .qtext{font-family:var(--sans);font-size:clamp(1.12rem,3.2vw,1.35rem);font-weight:600;line-height:1.6;white-space:normal;word-break:normal}
+/* 公案圖（規格 v2.0，D-068～D-074）：4:3、卡片內寬、最寬 640px 置中，下方標「AI 示意圖」；點圖全螢幕放大，再點關閉。
+   作答前一律不顯示（D-069）；原文頁直接顯示，作答後收在「看圖」裡 */
+.cart{margin:10px auto 14px;max-width:640px}
+.cart button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#F4EBDD;cursor:zoom-in;aspect-ratio:4/3}
+.cart img{display:block;width:100%;height:100%;object-fit:cover}
+.cart figcaption{font-size:.76rem;color:var(--muted);text-align:center;margin-top:4px;font-family:var(--sans)}
+details.src.artq summary{color:var(--accent-d);font-weight:700}
+details.src.artq .cart{margin:10px auto 4px}
+#zoom{position:fixed;inset:0;z-index:80;background:rgba(20,14,10,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;cursor:zoom-out}
+#zoom img{max-width:min(1200px,100%);max-height:calc(100vh - 80px);object-fit:contain;border-radius:6px}
+#zoom p{margin:0;color:#E9DCCB;font-size:.86rem;text-align:center}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -240,6 +251,7 @@ body[data-game=inside] .qtext{font-family:var(--sans);font-size:clamp(1.12rem,3.
       <details class="src" id="q-src" hidden><summary>展開這一則原文</summary><div id="q-src-body"></div></details>
       <details class="src bhq" id="q-bh" hidden><summary>看白話</summary><div id="q-bh-body"></div></details>
       <div class="kb" id="q-kb" hidden><b>知識補充</b><p id="q-kb-text"></p></div>
+      <details class="src artq" id="q-art" hidden><summary>看圖</summary><div id="q-art-body"></div></details>
       <button type="button" class="bhlink" id="q-read" hidden></button>
       <button class="primary wait" id="next">下一題</button>
     </div>
@@ -309,13 +321,17 @@ body[data-game=inside] .qtext{font-family:var(--sans);font-size:clamp(1.12rem,3.
       <p class="small">白話與註釋由 AI（Claude）撰寫，經另一 AI 工具分批審查修訂，再由撰稿端全書終校（版本 <span id="a-bhver"></span>）；未經人類專家審定，非權威譯本。僅供參考，以原文為準。</p>
       <p class="small">註釋標「解讀」者是一種理解方式，不是原文明寫的意思；標「待考」者是詞義或人物身分尚無可靠出處，正文保留原詞。部分人物與詞語註釋的辭書出處仍在補充。</p>
       <p class="small">背景音樂為網頁即時合成的古箏風撥弦（五聲音階隨機生成），並非錄音，亦非特定曲目；音效同樣為即時合成。</p>
+      <h3 style="font-size:1rem;margin-bottom:0">公案圖</h3>
+      <p class="small">原文頁每則標題下方、以及作答後的「看圖」，有一張該則公案的示意圖（共 48 張）。這些圖由 <span id="a-arttool"></span>生成，不是古代作品；依各則公案的情節繪製，有些畫面取自該則的頌，細節未經人類專家審定。僅供參考，以原文為準。圖下方都標有「AI 示意圖」。點圖可以放大。</p>
+      <p class="small">為避免洩漏答案，作答前不會出現公案圖；錯題回顧也不放圖。公案圖不另做使用統計。</p>
       <h3 style="font-size:1rem;margin-bottom:0">圖片來源</h3>
-      <p class="small" style="margin-bottom:0">首頁與結果頁的背景古畫取自國立故宮博物院 Open Data，依 CC BY 4.0 使用；網頁上以淡化方式呈現，並去除裱邊。</p>
+      <p class="small" style="margin-bottom:0">各畫面的背景古畫取自國立故宮博物院 Open Data，依 CC BY 4.0 使用；網頁上以淡化方式呈現，並去除裱邊。</p>
       <ul class="small credits" id="a-art"></ul>
     </div>
   </section>
   <p class="credit" id="page-credit" hidden></p>
 </div>
+<div id="zoom" hidden role="dialog" aria-label="公案圖放大"><img id="zoom-img" alt=""><p>AI 示意圖　·　點一下關閉</p></div>
 
 <script>
 const DATA = /*__DATA__*/null;
@@ -374,7 +390,7 @@ function withMask(s){ return esc(s).replace(/□+/g, m => `<span class="m">${m}<
 // 「禪師是誰」長題只取本則開頭幾句（D-030），以「……」標示後面省略；作答後可展開全文
 function qHTML(q){ return withMask(q.text) + (q.cut ? `<span class="cut" title="後文省略，作答後可展開原文">……</span>` : ""); }
 function aliasGroup(name){ return DATA.aliases.find(g => g.includes(name)) || [name]; }
-function show(v){ for(const id of ["home","cats","quiz","result","read","about"]) $("v-"+id).hidden = id !== v; window.scrollTo(0,0);
+function show(v){ if(!$("zoom").hidden) closeZoom(); for(const id of ["home","cats","quiz","result","read","about"]) $("v-"+id).hidden = id !== v; window.scrollTo(0,0);
   // 古畫背景全程顯示、每換一個畫面隨機換一張（AB10，D-066，取代 D-029「只在首頁與結果頁」）；
   // 作答、原文、關於、選類等文字多的畫面加上 solid，卡片較不透明以保閱讀
   document.body.classList.add("art");
@@ -602,6 +618,29 @@ function srcHTML(no){
   return `<h3>第${no}則　${esc(c.title)}</h3><p>${esc(c.case)}</p><h3>無門曰</h3><p>${esc(c.comment.replace(/^無門曰：/,""))}</p><h3>頌</h3><p>${esc(c.verse)}</p>`;
 }
 
+/* ---------- 公案圖（規格 v2.0，D-068～D-074）：只在原文頁與作答後出現，作答前一律不顯示（D-069）。
+   圖為獨立 WebP（卡片 640px、放大 1200px），載入失敗（例如離線且沒看過）就把整張圖連同標示隱藏，不出現破圖 ---------- */
+const ARTS = DATA.art;
+const hasArt = no => !!ARTS.alt[no];
+function artSrc(no, k){ return `case_art/case-${String(no).padStart(2, "0")}-${k}.webp`; }
+function artHTML(no){
+  if(!hasArt(no)) return "";
+  return `<figure class="cart" data-artno="${no}"><button type="button" class="art-zoom" data-zoom="${no}" aria-label="放大第${no}則公案圖">`
+    + `<img src="${artSrc(no, "s")}" srcset="${artSrc(no, "s")} 640w, ${artSrc(no, "l")} 1200w" sizes="(max-width:700px) 92vw, 640px" width="640" height="480" alt="${esc(ARTS.alt[no])}" decoding="async"></button>`
+    + `<figcaption>${esc(ARTS.label)}</figcaption></figure>`;
+}
+// 圖載入失敗：隱藏該圖（原文頁）或整個「看圖」（作答後）
+document.addEventListener("error", e => { const im = e.target; if(!(im instanceof HTMLImageElement)) return;
+  const f = im.closest(".cart"); if(!f) return; f.hidden = true; const d = f.closest("details.artq"); if(d) d.hidden = true; }, true);
+// 「看圖」第一次打開才放入圖片（看過才下載、才快取，D-074）
+document.addEventListener("toggle", e => { const d = e.target;
+  if(d && d.id === "q-art" && d.open && !$("q-art-body").innerHTML) $("q-art-body").innerHTML = artHTML(+d.dataset.no); }, true);
+function openZoom(no){ const im = $("zoom-img"); im.src = artSrc(no, "l"); im.alt = ARTS.alt[no]; $("zoom").hidden = false; }
+function closeZoom(){ $("zoom").hidden = true; $("zoom-img").removeAttribute("src"); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-zoom]"); if(b) openZoom(+b.dataset.zoom); });
+$("zoom").onclick = closeZoom;
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("zoom").hidden) closeZoom(); });
+
 /* ---------- 白話（D-040，規格 v1.7）：資料由建置程式從合併稿取出，網頁不改寫；原文句段依段長切出（與 tools/segment.py 相同切點） ---------- */
 const BH = DATA.baihua.cases;
 const BH_NOTE = "白話與註釋由 AI（Claude）撰寫，經另一 AI 工具分批審查修訂，非權威譯本；僅供參考，以原文為準。";
@@ -654,6 +693,7 @@ function renderQ(){
   $("q-fb").textContent = ""; $("q-fb").className = "fb";
   $("q-src").hidden = true; $("q-src").open = false;
   $("q-bh").hidden = true; $("q-bh").open = false; $("q-bh-body").innerHTML = "";
+  $("q-art").hidden = true; $("q-art").open = false; $("q-art-body").innerHTML = "";   // 作答前不顯示公案圖（D-069）
   $("next").classList.add("wait"); round.answered = false;
 }
 
@@ -675,6 +715,9 @@ function answer(k){
     $("q-src-body").innerHTML = srcHTML(q.no); $("q-src").hidden = false;
     $("q-bh-body").innerHTML = bhQuizHTML(q); $("q-bh").hidden = false;   // 白話「關」時以 body.nobh 隱藏（D-042、D-044）
   }
+  // 作答後「看圖」：三種原文遊戲都有；公案內情只在對應單一一則的題目（禪Q68＝A）。不受「白話」開關影響
+  const artNo = q.no;
+  if(artNo && hasArt(artNo)){ $("q-art").dataset.no = artNo; $("q-art").hidden = false; }
   $("next").textContent = round.i === round.qs.length-1 ? "看結果" : "下一題";
   $("next").classList.remove("wait"); round.answered = true; $("next").focus();
 }
@@ -729,7 +772,9 @@ function renderRead(){
   $("bh-tg").setAttribute("aria-pressed", on);
   $("bh-tg").setAttribute("aria-label", "白話：" + (on ? "開" : "關"));
   $("read-pos").textContent = `第 ${readNo} / 48 則`;
-  $("read-body").innerHTML = on ? bhReadHTML(readNo) : srcHTML(readNo);
+  // 公案圖放在標題正下方、本則（或白話第一段）上方（規格 v2.0 §6.1）
+  const body = on ? bhReadHTML(readNo) : srcHTML(readNo), cut = body.indexOf("</h3>") + 5;
+  $("read-body").innerHTML = body.slice(0, cut) + artHTML(readNo) + body.slice(cut);
 }
 function openCase(n, force){
   readNo = Math.min(48, Math.max(1, n));
@@ -793,6 +838,7 @@ renderSnd();
 music.render();
 $("a-bhver").textContent = `${DATA.baihua.version}，${DATA.baihua.date}`;
 $("a-insver").textContent = INS.version;
+$("a-arttool").textContent = ARTS.tool;
 if(!/^#case-\d{1,2}(-baihua)?$/.test(location.hash)) show("home");
 route();
 

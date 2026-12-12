@@ -252,6 +252,19 @@ def main():
     payload["inside"] = {"version": ins["version"], "cats": ins["cats"],
                          "items": [{k: x[k] for k in ("id", "cat", "q", "o", "a", "n", "no") if k in x} for x in ins["items"]]}
 
+    # ---------- 公案圖（規格 v2.0，D-068～D-074）：清單與 WebP 由 tools/build_case_art.py 產生，此處只內嵌則號與替代文字 ----------
+    art = load("case_art/case_art.json")
+    art_items = {}
+    for x in art["items"]:
+        no = x["no"]
+        files = [ROOT / "web" / "case_art" / f"case-{no:02d}-{k}.webp" for k in ("s", "l")]
+        check(all(f.exists() for f in files), f"公案圖{no}：web/case_art/ 缺 WebP 檔")
+        check(bool(x["alt"].strip()), f"公案圖{no}：缺替代文字")
+        if all(f.exists() for f in files):
+            art_items[no] = x["alt"]
+    check(sorted(art_items) == list(range(1, 49)), f"公案圖：不是 48 則都有（{len(art_items)}）")
+    payload["art"] = {"version": art["version"], "label": art["label"], "tool": art["tool"], "alt": art_items}
+
     rare = json.loads((ROOT / "web" / "fonts" / "rare.json").read_text(encoding="utf-8"))
     used = {ch for c in cases["cases"] for k in ("title", "case", "comment", "verse") for ch in c[k] if ord(ch) > 0xFFFF}
     # 白話、註釋、讀法提示用到的罕見字也必須在字型中（規格 v1.7 §6.7）
@@ -277,8 +290,11 @@ def main():
     import hashlib
     imgs = sorted(str(x.relative_to(ROOT / "web")) for x in (ROOT / "web" / "img").glob("*.webp"))
     icons = sorted(str(x.relative_to(ROOT / "web")) for x in (ROOT / "web" / "icons").glob("*.png"))
+    # 公案圖不列入預先快取（D-074），但納入版本雜湊：圖改變時，舊的「看過才快取」快取會被清掉
+    case_imgs = sorted(str(x.relative_to(ROOT / "web")) for x in (ROOT / "web" / "case_art").glob("*.webp"))
+    check(len(case_imgs) == 96, f"公案圖 WebP 應有 96 個，實際 {len(case_imgs)}")
     hsh = hashlib.sha256(out.encode("utf-8"))
-    for f in ["manifest.webmanifest", *icons, *imgs]:
+    for f in ["manifest.webmanifest", *icons, *imgs, *case_imgs]:
         hsh.update((ROOT / "web" / f).read_bytes())
     for f in imgs:
         check(f'"{f}"' in out, f"背景圖 {f} 未被網頁使用")
@@ -289,7 +305,7 @@ def main():
 
     print(f"build_web: {checks - len(fails)}/{checks} 通過；"
           f"定位 {len(locate)} 題（遮字 {sum(q['masked'] for q in locate)}）、禪師 {len(who)}、頌 {len(verse)}、"
-          f"公案內情 {len(payload['inside']['items'])}")
+          f"公案內情 {len(payload['inside']['items'])}、公案圖 {len(art_items)}")
     for f in fails:
         print("  失敗：", f)
     return 1 if fails else 0
