@@ -153,8 +153,10 @@ with sync_playwright() as p:
         pg.goto(URL + "#case-5")
         pg.wait_for_timeout(200)
         check(img_ok(pg, "#read-body .cart img"), f"{w}px：原文頁圖沒有載入")
-        box = pg.evaluate("(()=>{const r=document.querySelector('#read-body .cart').getBoundingClientRect(); return [r.width, document.querySelector('#read-body .cart button').getBoundingClientRect().height]})()")
-        check(box[0] <= 641 and abs(box[1] / box[0] - 0.75) < 0.02, f"{w}px：原文頁圖尺寸 {box} 不是最寬 640、4:3")
+        box = pg.evaluate("(()=>{const r=document.querySelector('#read-body .cart').getBoundingClientRect(), p=document.querySelector('#read-body').getBoundingClientRect(); return [r.width, document.querySelector('#read-body .cart button').getBoundingClientRect().height, p.width, r.left - p.left, p.right - r.right]})()")
+        # 原文頁圖：卡片內寬的 75%、最寬 480px、置中、4:3（AE5）
+        check(box[0] <= 481 and box[0] <= box[2] * 0.75 + 1 and abs(box[3] - box[4]) < 2 and abs(box[1] / box[0] - 0.75) < 0.02,
+              f"{w}px：原文頁圖尺寸 {box} 不是內寬 75%／最寬 480、置中、4:3")
         if shots:
             pg.screenshot(path=str(shots / f"read_art_{w}.png"), full_page=True)
         # 放大與關閉
